@@ -1,0 +1,33 @@
+/* Shared button styles used by the banner, scenario studio, and chat runtime. */
+.primaryButton,
+.secondaryButton,
+.sendButton {
+  min-height: 2.375rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.4375rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.primaryButton {
+  padding: 0 0.875rem;
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.secondaryButton {
+  padding: 0 0.8125rem;
+  border: 0.125rem solid var(--color-primary-border);
+  background: var(--color-surface);
+  color: var(--color-primary-text);
+}
+
+.sendButton {
+  width: 2.75rem;
+  min-width: 2.75rem;
+  background: var(--color-runtime-navy);
+  color: var(--color-surface);
+}

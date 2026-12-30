@@ -1,35 +1,15 @@
-# I2ST UI
+# I2ST Angular design preview
 
-Focused React UI for selecting an I2ST roleplay scenario/persona and talking to the contained chatbot service.
+[Open the sample dashboard](https://ed-at-di.github.io/I2ST_UI-design-changes/#/home)
 
-## Run
+Work in progress for design feedback. Publishing a change here does not approve it for implementation.
 
-Start the chatbot service first:
+Run `npm ci` and `npm run dev` for the local preview on http://localhost:4210.
+The preview uses a fictional instructor and three sample calls. Edit
+`scripts/design-data.js` to change the examples. Use fictional information only.
+Speech, AI generation, persistent saves and scoring are unavailable.
 
-```bash
-cd /datadrive/luis/projects/I2ST/chatbot
-python3 app.py serve --host 0.0.0.0 --port 8787
-```
-
-Start the UI:
-
-```bash
-cd /datadrive/luis/projects/I2ST_UI
-npm install
-npm run dev -- --host 0.0.0.0 --port 5174
-```
-
-The Vite dev server proxies `/chatbot/*` to `http://127.0.0.1:8787`.
-
-## Shareable demo build
-
-The demo build keeps the same UI but replaces the local chatbot and authoring
-services with dataset-backed scenarios and scripted responses.
-
-```bash
-npm run dev:demo
-npm run build:demo
-```
-
-For Netlify, use this directory as the site root. The included `netlify.toml`
-runs the demo build and publishes `dist`.
+Push to main to publish the demo through GitHub Actions. The Pages build uses
+`npm run build:demo` and serves the static dist folder. The sample data script
+handles API calls in the browser. The original connected build commands
+(`npm start` and `npm run build`) are separate and require backend services.

@@ -1,0 +1,321 @@
+:host {
+  display: block;
+}
+
+.runtimeScreen {
+  position: fixed;
+  inset: 4.875rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 0.75rem;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+.runtimeToolbar {
+  flex: none;
+  min-height: 4rem;
+  padding: 0.75rem 0.875rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 0.0625rem solid var(--color-border);
+  border-radius: 0.625rem;
+  background: var(--color-surface);
+}
+
+.runtimeSessionHeading { min-width: 0; }
+.runtimeSessionHeading > span {
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  font-weight: 850;
+  text-transform: uppercase;
+  letter-spacing: 0.0625rem;
+}
+.runtimeSessionHeading h1 {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: 1rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.runtimeToolbarActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.runtimeToolbarStatus { color: var(--color-text-muted); font-size: 0.75rem; }
+.runtimeToolbarAction, .runtimeCallAdvance {
+  min-height: 2.25rem;
+  padding: 0.375rem 0.625rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border: 0.0625rem solid var(--color-border);
+  border-radius: 0.4375rem;
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.runtimeToolbarAction.active { background: var(--color-primary-tint); color: var(--color-primary); }
+.endSessionButton { border-color: var(--color-danger-border); color: var(--color-danger-strong); }
+.endSessionButton:hover:not(:disabled) { background: var(--color-danger-bg); }
+.runtimeError, .runtimeVoiceError { color: var(--color-danger-strong); font-size: 0.75rem; }
+.runtimeError {
+  padding: 0.75rem;
+  border: 0.0625rem solid var(--color-danger-border);
+  border-radius: 0.5rem;
+  background: var(--color-danger-bg);
+}
+
+.runtimeExperience {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  align-self: stretch;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, calc((100% - 12.875rem) * 0.70)) 12rem;
+  gap: 0.875rem;
+  align-items: start;
+}
+.runtimeAvatarMain, .runtimeDetailsDrawer, .runtimeStageSwitcher {
+  min-width: 0;
+  border: 0.0625rem solid var(--color-border);
+  border-radius: 0.625rem;
+  background: var(--color-surface);
+}
+.runtimeAvatarMain { height: 100%; min-height: 0; display: flex; flex-direction: column; overflow: auto; }
+.runtimeCharacterHeading, .runtimeLiveResponse, .runtimeComposerShell { flex: none; }
+.runtimeCharacterHeading { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 1.125rem; padding: 0.9375rem 1.25rem; border-bottom: 0.0625rem solid var(--color-border); }
+.runtimeCharacterHeading > span { color: var(--color-text-muted); font-size: 0.6875rem; text-transform: uppercase; }
+.runtimeCharacterHeading strong { grid-column: 1; color: var(--color-text-strong); font-size: 1.25rem; }
+.runtimeCharacterActions { grid-column: 2; grid-row: 1 / 3; align-self: center; display: grid; justify-items: end; gap: 0.375rem; }
+.runtimeCharacterHeading small { color: var(--color-text-muted); font-size: 0.75rem; }
+.runtimeAvatarEnvironment { position: relative; flex: 1; min-height: 12rem; background: var(--color-runtime-dark); }
+.runtimeAvatarViewport { position: absolute; inset: 0; overflow: hidden; }
+.runtimeSpeakerLabel { display: block; margin-bottom: 0.5rem; color: var(--color-primary-text); font-size: 0.75rem; font-weight: 800; }
+.runtimeAvatarStage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--color-runtime-dark);
+}
+.runtimeAvatarCanvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.runtimeAvatarPortrait { color: var(--color-runtime-text-muted); }
+.runtimeAvatarStatusDetail {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 1rem;
+  right: 1rem;
+  margin: 0;
+  color: var(--color-runtime-text-secondary);
+  font-size: 0.75rem;
+}
+.runtimeLiveResponse {
+  position: relative;
+  margin: 1.25rem;
+  padding: 1rem;
+  border: 0.0625rem solid var(--color-primary-tint-border);
+  border-radius: 0.875rem;
+  background: var(--color-info-bg);
+}
+.runtimeLiveResponse::before {
+  position: absolute;
+  top: -0.625rem;
+  left: 2.5rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  transform: rotate(45deg);
+  border-top: 0.0625rem solid var(--color-primary-tint-border);
+  border-left: 0.0625rem solid var(--color-primary-tint-border);
+  background: var(--color-info-bg);
+  content: "";
+}
+.runtimeLiveResponse p {
+  position: relative;
+  max-height: 6rem;
+  overflow-y: auto;
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: 1rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.runtimeLiveResponse:has(.runtimeLiveResponseButton) p { padding-right: 2rem; }
+.runtimeReplayButton, .runtimeLiveResponseButton {
+  width: 1.75rem;
+  height: 1.75rem;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 0.375rem;
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+.runtimeLiveResponseButton { position: absolute; right: 0.5rem; bottom: 0.5rem; }
+.runtimeComposerShell { padding: 1rem 1.25rem 1.25rem; border-top: 0.0625rem solid var(--color-border); }
+.runtimeSessionStrip {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.875rem;
+  margin-bottom: 0.75rem;
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+.runtimeSessionStrip > span { flex: none; }
+.runtimeCallAdvance { border-color: var(--color-success-border); background: var(--color-success-bg); color: var(--color-success-text); text-transform: none; }
+.runtimeCallAdvance:hover:not(:disabled) { border-color: var(--color-success-text); }
+.runtimeMicrophoneStatus {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 0.75rem auto;
+  padding: 0.5rem 0.625rem;
+  border: 0.0625rem solid var(--color-info-border);
+  border-radius: 0.4375rem;
+  background: var(--color-info-bg);
+  color: var(--color-info-text);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  text-align: right;
+}
+.runtimeMicrophoneStatus.recording {
+  border-color: var(--color-warning-border);
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+.runtimeMicrophoneStatus > lucide-icon { flex: none; }
+.runtimeMicrophoneStatus > span { display: grid; gap: 0.125rem; }
+.runtimeMicrophoneStatus strong { font-size: 0.75rem; font-weight: 800; }
+.runtimeComposer { margin: 0; }
+.runtimeDraftField { position: relative; display: grid; gap: 0.375rem; }
+.runtimeDraftLabelRow { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
+.runtimeDraftLabelRow label { color: var(--color-text-secondary); font-size: 0.6875rem; font-weight: 850; text-transform: uppercase; }
+.runtimeDraftLabelRow span { color: var(--color-text-soft); font-size: 0.625rem; text-align: right; }
+.runtimeComposer textarea {
+  display: block;
+  width: 100%;
+  min-height: 5.375rem;
+  max-height: 9.375rem;
+  padding: 0.75rem 6.5rem 0.75rem 0.875rem;
+  border-radius: 0.625rem;
+  background: var(--color-surface-input);
+  font-size: 0.875rem;
+  resize: vertical;
+}
+.voiceButton, .sendButton {
+  position: absolute;
+  bottom: 0.625rem;
+  width: 2.5rem;
+  min-width: 2.5rem;
+  height: 2.5rem;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 0.625rem;
+}
+.voiceButton { right: 3.625rem; background: var(--color-surface-disabled); color: var(--color-text-muted); }
+.voiceButton.active { background: var(--color-primary); color: var(--color-surface); }
+.sendButton { right: 0.625rem; }
+.runtimeStageSwitcher { padding: 1rem 0.75rem; background: var(--color-builder-panel); }
+.runtimeStageSwitcher { max-height: 100%; overflow-y: auto; }
+.runtimeStageSwitcher .runtimeCallAdvance { margin-top: 0.625rem; width: 100%; }
+.runtimeStageSwitcher h2 { margin: 0 0 0.875rem; font-size: 0.875rem; color: var(--color-text-strong); }
+.runtimeStageSwitcher ol { display: grid; gap: 0.625rem; margin: 0; padding: 0; list-style: none; }
+.runtimeStageSwitcher li {
+  display: grid;
+  gap: 0.1875rem;
+  min-height: 5.25rem;
+  padding: 0.75rem;
+  border: 0.0625rem solid var(--color-border);
+  border-radius: 0.4375rem;
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+}
+.runtimeStageSwitcher li.active { border-color: var(--color-primary); background: var(--color-primary-tint); box-shadow: 0 0 0 0.0625rem var(--color-primary); color: var(--color-primary); }
+.runtimeStageSwitcher li.complete { border-color: var(--color-success-border); background: var(--color-success-bg); color: var(--color-success-text); }
+.runtimeStageSwitcher strong { font-size: 0.8125rem; }
+.runtimeStageSwitcher li > span { font-size: 0.75rem; font-weight: 750; overflow-wrap: anywhere; }
+.runtimeStageSwitcher small { color: var(--color-text-muted); font-size: 0.625rem; }
+.runtimeDetailsDrawer { position: absolute; z-index: 20; inset: 0 0 0 auto; width: min(26.875rem, 100%); height: 100%; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; box-shadow: -0.75rem 0 2rem var(--color-shadow-strong); }
+.runtimeDrawerHeader { min-height: 3.625rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5625rem 0.625rem; border-bottom: 0.0625rem solid var(--color-border); background: var(--color-builder-panel); }
+.runtimeDrawerPanelToggles { display: flex; gap: 0.4375rem; }
+.runtimeDrawerPanelToggles button { min-height: 2.25rem; display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.4375rem 0.625rem; border: 0.0625rem solid var(--color-border); border-radius: 0.4375rem; background: var(--color-surface); color: var(--color-text-secondary); font-size: 0.75rem; }
+.runtimeDrawerPanelToggles button[aria-pressed="true"] { border-color: var(--color-primary-border); background: var(--color-primary-tint); color: var(--color-primary-text); }
+.runtimeDrawerClose { width: 2.25rem; height: 2.25rem; display: grid; place-items: center; padding: 0; background: transparent; color: var(--color-text-secondary); }
+.runtimePanelEmpty { padding: 1rem; color: var(--color-text-muted); font-size: 0.8125rem; }
+.runtimeDetailsDrawer[hidden], .runtimeToolbarAction[hidden], .runtimeMindPanel[hidden], .runtimeTranscriptPanel[hidden] { display: none; }
+.runtimeDetailsToggle {
+  width: 100%;
+  min-height: 3.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.625rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 0.0625rem solid var(--color-border);
+  background: var(--color-builder-panel);
+  color: var(--color-text-strong);
+  font-size: 0.8125rem;
+  font-weight: 850;
+}
+.detailsClosed .runtimeDetailsToggle { justify-content: center; padding-inline: 0; }
+.runtimeDetailsContent { min-height: 0; display: grid; grid-template-rows: minmax(0, 1.1fr) minmax(0, 0.9fr); }
+.runtimeDetailsContent.singlePanel { grid-template-rows: minmax(0, 1fr); }
+.runtimeDetailsContent[hidden] { display: none; }
+.runtimeMindPanel, .runtimeTranscriptPanel { min-width: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
+.runtimeMindPanel { border-bottom: 0.0625rem solid var(--color-border); }
+.runtimePanelHeader { display: flex; align-items: center; justify-content: space-between; padding: 1rem; border-bottom: 0.0625rem solid var(--color-border-light); color: var(--color-primary); }
+.runtimePanelHeader h2 { margin: 0; color: var(--color-text-strong); font-size: 0.9375rem; }
+.runtimePanelHeader span { display: block; margin-top: 0.1875rem; color: var(--color-text-muted); font-size: 0.6875rem; font-weight: 800; text-transform: uppercase; }
+.emotionWheelShell { min-height: 0; padding: 1rem; overflow: auto; display: grid; align-content: start; gap: 0.5rem; }
+.emotionWheelShell app-emotion-wheel { width: min(100%, 20rem, 26dvh); }
+.emotionUnavailable { margin: 0; text-align: center; color: var(--color-text-muted); font-size: 0.6875rem; }
+.runtimeTranscript { min-height: 0; display: flex; flex-direction: column; gap: 0.75rem; padding: 1rem; overflow-y: auto; }
+.runtimeMessageRow { display: grid; gap: 0.25rem; }
+.runtimeBubble { padding: 0.875rem; border-radius: 0.875rem; background: var(--color-surface-disabled); color: var(--color-text-strong); overflow-wrap: anywhere; }
+.runtimeBubble.trainee { background: var(--color-runtime-bubble-trainee-bg); color: var(--color-surface); }
+.runtimeBubble > span { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.375rem; font-size: 0.6875rem; font-weight: 850; text-transform: uppercase; }
+.runtimeBubble em { display: inline-flex; align-items: center; gap: 0.25rem; font-style: normal; text-transform: none; }
+.runtimeBubble p { margin: 0; font-size: 0.8125rem; line-height: 1.5; white-space: pre-wrap; }
+.runtimeMessageRow time { color: var(--color-text-faint); font-size: 0.625rem; }
+.runtimeTypingLine { color: var(--color-text-muted); font-size: 0.75rem; }
+
+@media (max-width: 90rem) {
+  .runtimeToolbarStatus { display: none; }
+}
+
+@media (max-width: 55rem) {
+  .runtimeExperience { grid-template-columns: minmax(0, 1fr) 11rem; }
+  .runtimeToolbar { flex-wrap: wrap; }
+  .runtimeToolbarActions { justify-content: flex-start; }
+  .emotionWheelShell app-emotion-wheel { width: min(100%, 13rem); }
+}
+
+@media (max-width: 36rem) {
+  .runtimeExperience { display: block; overflow-y: auto; }
+  .runtimeAvatarMain { height: auto; }
+  .runtimeAvatarEnvironment { flex: none; min-height: 0; aspect-ratio: 16 / 9; }
+  .runtimeStageSwitcher { margin-top: 0.625rem; max-height: none; }
+  .runtimeDetailsDrawer { position: fixed; top: 4.875rem; height: calc(100dvh - 4.875rem); width: 100%; }
+  .runtimeStageSwitcher ol { grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); }
+  .runtimeLiveResponse { margin: 1rem; }
+  .runtimeComposerShell { padding: 0.75rem; }
+  .runtimeToolbarAction { font-size: 0.6875rem; }
+}

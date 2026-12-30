@@ -1,0 +1,196 @@
+<main class="reviewPage">
+  <div class="reviewLoading" *ngIf="loading">Loading saved review...</div>
+  <div class="reviewError" *ngIf="!loading && error">{{ error }}</div>
+
+  <ng-container *ngIf="!loading && !error">
+    <header class="reviewHeader">
+      <button class="reviewBack" type="button" (click)="goHome()" aria-label="Back to scenario studio">
+        <lucide-icon [img]="icons.ArrowLeft" [size]="18"></lucide-icon>
+      </button>
+      <div>
+        <p class="eyebrow">After Action Review</p>
+        <h1>{{ scenario['title'] || 'Conversation review' }}</h1>
+        <p>Reflect on the full scenario and explore the responses behind each saved score.</p>
+      </div>
+      <span class="reviewStatus">{{ report['analysis_status'] }}</span>
+    </header>
+
+    <nav class="aarViewTabs" aria-label="Assessment views">
+      <button type="button" [attr.aria-pressed]="selectedCallId === null" (click)="selectCall(null)">Total Scores<span>Across all calls</span></button>
+      <button *ngFor="let call of calls" type="button" [attr.aria-pressed]="selectedCallId === call.id" (click)="selectCall(call.id)">{{ call.label }} Scores<span>{{ call.role }}</span></button>
+    </nav>
+    <p class="analysisSummary" *ngIf="activeCall">Per-call ratings are not supplied by this saved report. The transcript below shows {{ activeCall.label }}; Total Scores contains the real complete-case assessment.</p>
+    <div class="reviewError" role="alert" *ngIf="exportError">{{ exportError }}</div>
+    <div class="reviewError" role="alert" *ngIf="evidenceError">{{ evidenceError }}</div>
+
+    <div class="reviewWorkspace">
+      <section class="transcriptPanel" aria-label="Saved conversation">
+        <div class="panelHeading">
+          <div>
+            <p class="eyebrow">Saved evidence</p>
+            <h2>{{ activeCall ? activeCall.label + ' transcript' : 'All conversations' }}</h2>
+          </div>
+          <button type="button" class="transcriptExport" (click)="exportTranscript()" [disabled]="!transcript.length"><lucide-icon [img]="icons.Download" [size]="16"></lucide-icon>Export transcript</button>
+        </div>
+        <p class="aarSectionHint">Select a learner response to see its associated behaviors. Selecting a behavior above highlights its supporting responses here.</p>
+        <div class="aarEvidenceFilter" *ngIf="selectedBehavior"><span>Selected behavior: <strong>{{ selectedBehavior['title'] }}</strong> · {{ behaviorStatus(selectedBehavior) }}</span><button type="button" (click)="selectKpa(selectedKpaId)">Clear</button></div>
+        <div class="aarEvidenceFilter" *ngIf="selectedExcerpt">
+          <div><strong>Associated behaviors</strong><div class="linkedBehaviors"><button *ngFor="let link of linkedBehaviors" type="button" (click)="showLinkedBehavior(link.kpaId, link.behavior)">{{ link.behavior['title'] }}</button>
+            <span *ngIf="!linkedBehaviors.length">No saved assessment evidence links to this response.</span></div></div>
+          <button type="button" (click)="selectExcerpt(selectedExcerpt)">Clear</button>
+        </div>
+        <div class="reviewTranscript">
+          <article
+            *ngFor="let row of visibleTranscript"
+            class="reviewTurn"
+            [class.trainee]="row['speaker'] === 'trainee'"
+            [class.highlighted]="rowHighlighted(row)"
+            [attr.role]="row['speaker'] === 'trainee' ? 'button' : null"
+            [attr.tabindex]="row['speaker'] === 'trainee' ? 0 : null"
+            [attr.aria-pressed]="row['speaker'] === 'trainee' ? rowHighlighted(row) : null"
+            (click)="selectExcerpt(row)" (keydown.enter)="selectExcerpt(row)" (keydown.space)="$event.preventDefault(); selectExcerpt(row)"
+            [id]="turnElementId(row['turn'], row['speaker'], row['stage_id'])"
+          >
+            <div class="turnMeta"><span>{{ row['stage_id'] ? row['stage_id'] + ' · ' : '' }}Turn {{ row['turn'] }}</span><strong>{{ row['speaker'] === 'trainee' ? 'You' : row['role_key'] || 'Character' }}</strong></div>
+            <p>{{ row['text'] }}</p>
+          </article>
+          <p *ngIf="!visibleTranscript.length" class="aarSectionHint">No conversation was saved for this view.</p>
+        </div>
+      </section>
+
+      <section class="analysisPanel" aria-label="Review analysis">
+        <nav class="reviewTabs" aria-label="Review views">
+          <button type="button" [class.active]="activeTab === 'assessment'" (click)="activeTab = 'assessment'">
+            <lucide-icon [img]="icons.BookOpenCheck" [size]="16"></lucide-icon>Assessment
+          </button>
+          <button type="button" [class.active]="activeTab === 'policy'" (click)="activeTab = 'policy'">
+            <lucide-icon [img]="icons.BookOpenCheck" [size]="16"></lucide-icon>Policy relevance
+          </button>
+          <button type="button" [class.active]="activeTab === 'limits'" (click)="activeTab = 'limits'">
+            <lucide-icon [img]="icons.ShieldAlert" [size]="16"></lucide-icon>System limits
+          </button>
+        </nav>
+
+        <ng-container *ngIf="activeTab === 'assessment' && !activeCall">
+          <section class="assessmentPanel" aria-label="Rubric assessment">
+            <p class="analysisSummary unavailable" *ngIf="!assessmentComplete && assessment['status'] !== 'not_evaluated'">Rubric assessment unavailable: {{ assessment['reason'] || 'This report has no evaluated rubric scores.' }}</p>
+            <p class="analysisSummary" *ngIf="assessment['status'] === 'not_evaluated'">No behaviors could be scored. Select a KPA and behavior to review the saved assessment limitations.</p>
+            <div class="assessmentHero">
+              <div class="overallScore">
+                <span class="assessmentLabel">{{ assessment['rubric']?.['name'] }}</span>
+                <div class="scoreValue"><strong>{{ scoreLabel(assessment['overall']?.['score']) }}</strong><small *ngIf="assessment['overall']?.['maximum']">/ {{ assessment['overall']?.['maximum'] }}</small></div>
+                <div class="scoreTrack" role="progressbar" aria-label="Overall rubric score" aria-valuemin="0" [attr.aria-valuemax]="assessment['overall']?.['maximum']" [attr.aria-valuenow]="assessment['overall']?.['score']"><span [style.width.%]="scorePercent(assessment['overall']?.['score'], assessment['overall']?.['maximum'])"></span></div>
+              </div>
+              <div><h2>Complete-case assessment</h2><p>{{ assessment['evaluated_behavior_count'] || 0 }} evaluated behaviors · {{ calls.length }} calls</p><p>{{ assessment['calculation']?.['overall_method'] }}</p></div>
+            </div>
+            <div class="aarAnalyticsGrid">
+              <section class="aarCard" aria-label="Average ratings by KPA">
+                <h2>{{ selectedKpa ? selectedKpa['title'] + ' behaviors' : 'Average ratings by KPA' }}</h2>
+                <nav class="aarDrillBreadcrumb" aria-label="Assessment drill-down"><button type="button" (click)="selectKpa(null)" [disabled]="!selectedKpa">All KPAs</button><ng-container *ngIf="selectedKpa"><lucide-icon [img]="icons.ChevronRight" [size]="15"></lucide-icon><strong>{{ selectedKpa['title'] }}</strong></ng-container></nav>
+                <p class="aarSectionHint">{{ selectedKpa ? 'Select a behavior to inspect its rating and saved evidence.' : 'Select a KPA to explore its individual behaviors.' }}</p>
+                <div class="aarBarChart">
+                  <button class="aarChartBar" type="button" *ngFor="let item of chartItems" (click)="selectChartItem(item)" [class.selected]="selectedBehaviorId === '' + item['id']" [attr.aria-pressed]="selectedKpa ? selectedBehaviorId === '' + item['id'] : null" [attr.aria-label]="item['title'] + ': ' + behaviorStatus(item) + (hasBehaviorScore(item) ? ', ' + scoreLabel(item['score']) + ' of ' + item['maximum'] : '')">
+                    <span class="aarChartLabel">{{ item['title'] }}<small *ngIf="selectedKpa && hasBehaviorScore(item)">{{ behaviorStatus(item) }}</small><small *ngIf="!selectedKpa && item['weight'] != null">Weight: {{ item['weight'] }}</small><small *ngIf="!selectedKpa">View behaviors <lucide-icon [img]="icons.ChevronRight" [size]="13"></lucide-icon></small></span>
+                    <span class="aarChartTrack" aria-hidden="true"><span [style.width.%]="hasBehaviorScore(item) ? scorePercent(item['score'], item['maximum']) : 0" [style.background]="selectedKpa?.['color'] || item['color'] || 'var(--color-primary)'"></span></span>
+                    <strong>{{ hasBehaviorScore(item) ? scoreLabel(item['score']) : behaviorStatus(item) }}<small *ngIf="hasBehaviorScore(item) && item['maximum']">/ {{ item['maximum'] }}</small></strong>
+                  </button>
+                  <p *ngIf="!chartItems.length" class="aarSectionHint">No assessment behaviors were saved for this view.</p>
+                </div>
+                <section class="aarRatingDescription" *ngIf="selectedBehavior" aria-live="polite">
+                  <span>{{ behaviorStatus(selectedBehavior) }}<ng-container *ngIf="hasBehaviorScore(selectedBehavior)"> · Rating {{ scoreLabel(selectedBehavior['score']) }} / {{ selectedBehavior['maximum'] }}</ng-container></span><h3>{{ selectedBehavior['title'] }}</h3>
+                  <p *ngIf="selectedBehavior['description']">{{ selectedBehavior['description'] }}</p>
+                  <p *ngIf="hasBehaviorScore(selectedBehavior)">{{ selectedAnchor || 'No rating description was supplied for this exact score.' }}</p>
+                  <h4>Assessment rationale</h4><p>{{ selectedBehavior['feedback'] || 'No assessment rationale was saved for this behavior.' }}</p>
+                  <p *ngIf="selectedBehavior['status'] === 'insufficient_opportunity'">There was insufficient opportunity to assess this behavior. It has no score and is excluded from averages; this is not a finding of poor performance.</p>
+                  <p *ngIf="behaviorStatus(selectedBehavior) === 'Not evaluated'">This report did not record whether the behavior was not demonstrated or there was insufficient opportunity to assess it. No dialogue is presented as evidence.</p>
+                  <p *ngIf="selectedBehavior['status'] === 'not_demonstrated'">The behavior was not demonstrated despite an assessable opportunity. The dialogue below documents that opportunity, not proof that the behavior occurred.</p>
+                  <div class="anchorScale" *ngIf="hasBehaviorScore(selectedBehavior) && selectedBehavior['rate_anchors']?.length" aria-label="Rating anchors"><span *ngFor="let anchor of selectedBehavior['rate_anchors']"><b>{{ anchor['rate'] }}</b>{{ anchor['description'] }}</span></div>
+                  <div class="evidenceList" *ngIf="selectedEvidence.length">
+                    <h4>{{ selectedBehavior['status'] === 'not_demonstrated' ? 'Dialogue establishing the missed opportunity' : 'Dialogue used for this score' }}</h4>
+                    <button *ngFor="let row of selectedEvidence" type="button" (click)="showTurn(row['turn'], row['speaker'], row['stage_id'])">
+                      <span>{{ row['stage_id'] ? row['stage_id'] + ' · ' : '' }}Turn {{ row['turn'] }} · {{ row['speaker'] === 'trainee' ? 'You' : row['role_key'] || 'Character' }}</span>
+                      <q>{{ row['text'] }}</q>
+                    </button>
+                  </div>
+                  <p *ngIf="hasBehaviorScore(selectedBehavior) && !selectedEvidence.length">No exact supporting dialogue is available in this saved report.</p>
+                </section>
+              </section>
+              <section class="aarCard" aria-label="Call comparison">
+                <h2>Call comparison</h2><p class="aarSectionHint">This report grades the complete case. Separate call ratings are not available; no trend is inferred from whole-case scores.</p>
+                <ol class="aarCallComparison"><li *ngFor="let call of calls"><span>{{ call.label }} · {{ call.role }}</span><strong>Not available</strong></li></ol>
+                <div class="aarRankingGrid">
+                  <article><lucide-icon [img]="icons.TrendingUp" [size]="18"></lucide-icon><div><span>Strength</span><strong>{{ strength?.['title'] || 'Not evaluated' }}</strong><small *ngIf="strength">{{ scoreLabel(strength['score']) }} / {{ strength['maximum'] }}</small></div></article>
+                  <article><lucide-icon [img]="icons.TrendingDown" [size]="18"></lucide-icon><div><span>Opportunity</span><strong>{{ opportunity?.['title'] || 'Not evaluated' }}</strong><small *ngIf="opportunity">{{ scoreLabel(opportunity['score']) }} / {{ opportunity['maximum'] }}</small></div></article>
+                </div>
+              </section>
+            </div>
+          </section>
+        </ng-container>
+
+        <ng-container *ngIf="activeTab === 'policy'">
+          <p class="analysisSummary unavailable" *ngIf="policy['status'] === 'unavailable'">Policy review unavailable: {{ policy['reason'] }}</p>
+          <p class="analysisSummary">{{ policy['summary'] }}</p>
+
+          <div class="priorityGrid">
+            <article *ngFor="let priority of priorities">
+              <span>{{ priority['label'] }}</span>
+              <strong>{{ priority['title'] }}</strong>
+              <p>{{ priority['text'] }}</p>
+            </article>
+          </div>
+          <footer class="aarActions"><button type="button" (click)="goHome()"><lucide-icon [img]="icons.ArrowLeft" [size]="16"></lucide-icon>Return Home</button></footer>
+
+          <section class="facetSection" *ngIf="facets.length">
+            <div class="sectionHeading"><h3>Case dimensions</h3><span>{{ facets.length }} dimensions</span></div>
+            <div class="facetGrid">
+              <article *ngFor="let facet of facets">
+                <div><span>{{ facet['status'] }}</span><strong>{{ facet['title'] }}</strong></div>
+                <p>{{ facet['summary'] }}</p>
+                <small>{{ facet['boundary'] }}</small>
+              </article>
+            </div>
+          </section>
+
+          <section class="questionSection">
+            <div class="sectionHeading"><h3>Questions opened by the evidence</h3><span>{{ questions.length }} questions</span></div>
+            <details *ngFor="let question of questions" class="reviewQuestion">
+              <summary>
+                <span class="questionStatus">{{ question['status'] }}</span>
+                <span><strong>{{ question['title'] }}</strong><small>{{ question['short_answer'] }}</small></span>
+                <lucide-icon [img]="icons.ChevronDown" [size]="18"></lucide-icon>
+              </summary>
+              <div class="questionBody">
+                <div class="questionColumns">
+                  <div><span>What policy means</span><p>{{ question['synthesis']?.['policy_meaning'] }}</p></div>
+                  <div><span>Applied to this case</span><p>{{ question['synthesis']?.['case_application'] }}</p></div>
+                  <div><span>Do next</span><p>{{ question['synthesis']?.['trainee_action'] }}</p></div>
+                  <div><span>Do not conclude</span><p>{{ question['synthesis']?.['guardrail'] }}</p></div>
+                </div>
+                <div class="evidenceList">
+                  <button *ngFor="let evidence of evidenceFor(question)" type="button" (click)="showTurn(evidence['turn'], evidence['speaker'], evidence['stage_id'])">
+                    <span>{{ evidence['stage_id'] ? evidence['stage_id'] + ' · ' : '' }}Turn {{ evidence['turn'] }} · {{ evidence['speaker'] }}</span>
+                    <q>{{ evidence['quote'] }}</q>
+                  </button>
+                </div>
+                <div class="sourceList">
+                  <details *ngFor="let source of sourcesFor(question)">
+                    <summary>{{ source['title'] }} <span>{{ source['source_ref'] }}</span></summary>
+                    <p>{{ source['source_excerpt'] || source['content'] }}</p>
+                    <small>{{ source['doc_id'] }} · p. {{ source['source_page'] || source['page_start'] }}</small>
+                  </details>
+                </div>
+              </div>
+            </details>
+          </section>
+        </ng-container>
+
+        <section class="limitsPanel" *ngIf="activeTab === 'limits'">
+          <article *ngFor="let limit of limits">
+            <strong>{{ limit.label }}</strong>
+            <p>{{ limit.text }}</p>
+          </article>
+        </section>
+      </section>
+    </div>
+  </ng-container>
+</main>

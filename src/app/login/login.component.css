@@ -1,0 +1,255 @@
+/* /login page. */
+.loginShell {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: clamp(1.5rem, 4vw, 4rem);
+  overflow: hidden;
+  background: var(--color-bg-alt) url('/images/login-background-art.jpg') center / cover no-repeat;
+}
+
+.loginFormPanel {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 32rem);
+  min-height: 41rem;
+  padding: 3.5rem;
+  display: flex;
+  flex-direction: column;
+  border: 0.0625rem solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  box-shadow: 0 1.5rem 4.375rem var(--color-shadow-strong);
+  backdrop-filter: blur(0.625rem);
+}
+
+.loginBrand {
+  position: static;
+}
+
+.loginBrand img {
+  width: auto;
+  height: 2.125rem;
+  display: block;
+}
+
+.loginCard {
+  width: 100%;
+  max-width: 25.25rem;
+  display: flex;
+  flex-direction: column;
+  margin-top: 1rem;
+  align-self: start;
+  gap: 1.125rem;
+}
+
+.loginHeader {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.loginProductName {
+  margin: 0.625rem 0 0.125rem;
+  color: var(--color-primary-text);
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.09375rem;
+  text-transform: uppercase;
+}
+
+.loginProductName span {
+  margin-left: 0.375rem;
+  color: var(--color-text-soft);
+  font-size: 0.625rem;
+}
+
+.loginEyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5625rem;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.loginEyebrow i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--color-emotion-anticipation);
+}
+
+.loginCard h1 {
+  margin: 1rem 0 0.5rem;
+  color: var(--color-text-strong);
+  font-size: 2rem;
+  font-weight: 650;
+  line-height: 1.05;
+}
+
+.loginSubtitle {
+  max-width: 24rem;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.studioField {
+  display: grid;
+  gap: 0.4375rem;
+  margin-top: 0;
+  color: var(--color-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.studioField input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 0.875rem;
+  border: 0.0625rem solid var(--color-border-input);
+  border-radius: 0.375rem;
+  background: var(--color-surface-input);
+  color: var(--color-text-body);
+  font-size: 0.875rem;
+  outline: none;
+}
+
+.studioField input:focus {
+  border-color: var(--color-primary-strong);
+  box-shadow: 0 0 0 0.1875rem var(--color-focus-ring);
+}
+
+.loginPasswordField {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.loginPasswordField input {
+  padding-right: 3.25rem;
+}
+
+.loginPasswordToggle {
+  position: absolute;
+  right: 0.25rem;
+  top: 50%;
+  width: 2.5rem;
+  height: 2.5rem;
+  display: grid;
+  place-items: center;
+  transform: translateY(-50%);
+  border-radius: 0.375rem;
+  color: var(--color-text-muted);
+}
+
+.loginOptions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.loginOptions label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.loginOptions input {
+  width: 0.75rem;
+  height: 0.75rem;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.loginOptions button {
+  padding: 0.125rem 0;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+}
+
+.loginPasswordToggle:not(:disabled):hover {
+  background: var(--color-primary-tint);
+  color: var(--color-primary-text);
+}
+
+.loginError {
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  border: 0.0625rem solid var(--color-danger-border);
+  border-radius: 0.375rem;
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  font-size: 0.875rem;
+}
+
+.loginSubmit {
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.125rem;
+  font-size: 1rem;
+  justify-content: space-between;
+  padding-inline: 1.125rem;
+}
+
+.loginPrototypeNote {
+  margin: 0.25rem 0 0;
+  color: var(--color-text-soft);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.loginLegal {
+  margin: auto 0 0;
+  color: var(--color-text-soft);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.loginBrandPanel {
+  display: none;
+}
+
+@media (max-width: 56rem) {
+  .loginShell {
+    justify-content: center;
+  }
+
+  .loginFormPanel {
+    min-height: 41rem;
+  }
+
+}
+
+@media (max-width: 32rem) {
+  .loginFormPanel {
+    min-height: calc(100vh - 1.75rem);
+    padding: 1.5rem;
+    border-radius: 0.875rem;
+  }
+
+  .loginCard h1 {
+    font-size: 2rem;
+  }
+
+  .loginOptions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .loginBrandPanel {
+    background-image: url('/images/login-background-art-dark.jpg');
+  }
+}

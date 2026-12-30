@@ -1,0 +1,25 @@
+<main class="errorShell" aria-labelledby="error-heading">
+  <section class="errorPanel">
+    <div class="errorIcon" aria-hidden="true">
+      <lucide-icon [img]="icons.CircleAlert" [size]="42"></lucide-icon>
+    </div>
+
+    <div class="errorContent">
+      <p class="eyebrow">Something went wrong</p>
+      <h1 id="error-heading">We hit an application error.</h1>
+      <p class="errorLead">The screen that failed reported this issue:</p>
+      <pre class="errorMessage">{{ errorMessage }}</pre>
+    </div>
+
+    <div class="errorActions" aria-label="Error recovery actions">
+      <button class="primaryButton" type="button" (click)="reload()">
+        <lucide-icon [img]="icons.RotateCcw" [size]="17"></lucide-icon>
+        <span>Try again</span>
+      </button>
+      <button class="secondaryButton" type="button" (click)="goHome()">
+        <lucide-icon [img]="icons.Home" [size]="17"></lucide-icon>
+        <span>Go home</span>
+      </button>
+    </div>
+  </section>
+</main>

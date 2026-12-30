@@ -1,0 +1,206 @@
+:host {
+  display: flow-root;
+}
+
+/* Top banner shown on every page except /login. */
+.appBanner {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 50;
+  width: calc(100% - 2rem);
+  min-height: 3.375rem;
+  margin: 0.75rem 1rem 0;
+  padding: 0 0.9375rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  border: 0.0625rem solid var(--color-border);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  box-shadow: 0 0.0625rem 0.4375rem var(--color-shadow);
+}
+
+.appBannerTitle {
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  background: transparent;
+  color: var(--color-text-strong);
+}
+
+.appBannerLogo {
+  width: 2.5rem;
+  height: auto;
+  display: block;
+}
+
+.appBannerBrand {
+  padding-left: 0.625rem;
+  border-left: 0.0625rem solid var(--color-border);
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.appBannerUser {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.appBannerThemeToggle {
+  width: 2.25rem;
+  height: 2.25rem;
+  display: inline-grid;
+  place-items: center;
+  border: 0.0625rem solid var(--color-border);
+  border-radius: 0.4375rem;
+  background: var(--color-surface-subtle);
+  color: var(--color-text-muted);
+}
+
+.appBannerThemeToggle:hover {
+  border-color: var(--color-primary-border);
+  color: var(--color-primary-text);
+}
+
+:host:has(.appBannerWizard) { display: block; min-height: 100vh; background: var(--color-bg); }
+.appBannerWizard { min-height: 4.125rem; display: grid; grid-template-columns: 3.625rem minmax(0, 47.5rem) minmax(2.375rem, 1fr); border-radius: 0.875rem; box-shadow: none; }
+.appBannerWizard .appBannerUser { justify-self: end; }
+.appBannerBack { width: 2.625rem; height: 2.625rem; display: inline-grid; place-items: center; border: 0.0625rem solid var(--color-border-input); border-radius: 0.625rem; background: var(--color-surface); color: var(--color-runtime-dark); }
+.appBannerBack:hover { border-color: var(--color-primary); background: var(--color-surface-gradient-2); color: var(--color-primary); }
+.appBannerBack:focus-visible, .wizardStepper button:focus-visible { outline: 0.125rem solid var(--color-primary); outline-offset: 0.125rem; }
+.wizardNavigation { flex: 1; min-width: 0; }
+.wizardStepper { min-width: 0; margin: 0; padding: 0; display: flex; align-items: center; gap: 0.5rem; list-style: none; }
+.wizardStepper li { flex: 1; min-width: 0; display: flex; align-items: center; color: var(--color-text-faint); font-size: 0.875rem; font-weight: 800; }
+.wizardStepper li::after { content: ''; flex: 1; height: 0.0625rem; margin-left: 0.625rem; background: var(--color-border); }
+.wizardStepper li:last-child::after { display: none; }
+.wizardStepper button { min-width: 0; padding: 0; display: flex; align-items: center; gap: 0.5625rem; background: transparent; color: inherit; font: inherit; text-align: left; }
+.wizardStepper button:disabled { opacity: 1; cursor: default; }
+.wizardStepperDot { width: 1.875rem; height: 1.875rem; flex: none; display: inline-grid; place-items: center; border: 0.125rem solid var(--color-border); border-radius: 50%; background: var(--color-surface); color: var(--color-text-faint); font-size: 0.8125rem; }
+.wizardStepper .active .wizardStepperDot { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-surface); }
+.wizardStepper .done .wizardStepperDot { border-color: var(--color-primary-strong); color: var(--color-primary-strong); }
+.wizardStepper .active .wizardStepperLabel { color: var(--color-runtime-dark); }
+.wizardStepperLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wizardStepper .done button:hover { color: var(--color-primary-strong); }
+@media (max-width: 75rem) {
+  .appBannerWizard .appBannerBrand { display: none; }
+}
+@media (max-width: 40rem) {
+  .appBannerWizard { gap: 0.625rem; grid-template-columns: 2.625rem minmax(0, 1fr) 2.25rem; }
+  .wizardStepperLabel { display: none; }
+  .wizardStepper li::after { margin-left: 0.25rem; }
+  .wizardStepper { gap: 0.25rem; }
+  .wizardStepperDot { width: 1.625rem; height: 1.625rem; }
+}
+
+.dod-banner-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  overflow-y: auto;
+  background: rgba(7, 13, 22, 0.78);
+}
+
+.dod-banner-dialog {
+  width: min(100%, 64rem);
+  max-height: calc(100vh - 2rem);
+  display: flex;
+  flex-direction: column;
+  border: 0.125rem solid var(--color-runtime-meter-blue);
+  border-radius: 0.25rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 1rem 3rem var(--color-shadow-strong);
+}
+
+.dod-banner-header {
+  padding: 1rem 1.25rem;
+  background: var(--color-runtime-navy);
+  color: var(--color-surface);
+}
+
+.dod-banner-header h2 {
+  margin: 0;
+  font-size: clamp(1rem, 2vw, 1.375rem);
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.dod-banner-body {
+  padding: 1.25rem 1.5rem 0.75rem;
+  overflow-y: auto;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.dod-banner-body p {
+  margin: 0 0 0.875rem;
+}
+
+.dod-banner-body ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.dod-banner-body li {
+  margin-bottom: 0.75rem;
+  padding-left: 0.25rem;
+}
+
+.dod-banner-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.75rem 1.5rem 1.25rem;
+  border-top: 0.0625rem solid var(--color-border);
+}
+
+.dod-banner-accept-btn {
+  min-width: 5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 0.0625rem solid var(--color-runtime-navy);
+  border-radius: 0.25rem;
+  background: var(--color-runtime-navy);
+  color: var(--color-surface);
+  font-weight: 800;
+}
+
+.dod-banner-accept-btn:hover,
+.dod-banner-accept-btn:focus-visible {
+  background: var(--color-primary-strong);
+}
+
+@media (max-width: 45rem) {
+  .appBanner {
+    width: calc(100% - 1.5rem);
+    margin-inline: 0.75rem;
+  }
+
+  .appBannerBrand {
+    display: none;
+  }
+
+  .dod-banner-overlay {
+    padding: 0.5rem;
+  }
+
+  .dod-banner-dialog {
+    max-height: calc(100vh - 1rem);
+  }
+
+  .dod-banner-body {
+    padding-inline: 1rem;
+    font-size: 0.875rem;
+  }
+
+  .dod-banner-footer {
+    padding-inline: 1rem;
+  }
+}

@@ -1,0 +1,102 @@
+<main class="appShell homeScreen">
+  <aside class="homeSidebar">
+    <section class="homeUserCard">
+      <div class="homeUserIdentity">
+        <p class="homeUserWelcome">Welcome back</p>
+        <p class="homeUserName">{{ userDisplayName }}</p>
+        <div class="homeUserMeta">
+          <span class="homeUserRole">{{ userRoleDisplay }}</span>
+          <span class="homeUserTeam">{{ user.team }}</span>
+        </div>
+      </div>
+      <div class="homeStatsRow">
+        <div class="homeStatTile" *ngFor="let stat of stats">
+          <span class="homeStatValue">{{ stat.value }}</span>
+          <span class="homeStatLabel">{{ stat.label }}</span>
+        </div>
+      </div>
+      <div class="homeSignOutSection">
+        <button class="homeSignOutButton" type="button" (click)="onLogout()">
+          <lucide-icon [img]="icons.LogOut" [size]="16"></lucide-icon>
+          <span>Sign out</span>
+        </button>
+      </div>
+      <div class="homeVersionSection">
+        <span>Version {{ appVersion }}</span>
+      </div>
+    </section>
+  </aside>
+
+  <div class="homeMain">
+    <section class="homeHero">
+      <h1>Build and run roleplay training scenarios</h1>
+      <div class="homeCreateActions">
+        <button class="primaryButton homeCreateButton" type="button" (click)="onCreateNewScenario()">
+          <lucide-icon [img]="icons.Plus" [size]="18"></lucide-icon>
+          <span>Create New</span>
+        </button>
+        <button class="secondaryButton homeCreateButton" type="button" (click)="onCreateFromExisting()">
+          <lucide-icon [img]="icons.Library" [size]="18"></lucide-icon>
+          <span>Create from Existing</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="errorBanner" role="alert" *ngIf="draftError">{{ draftError }} <button class="secondaryButton" type="button" (click)="deleteDraft()">Delete local draft</button></div>
+    <section class="homeCurrentSection" aria-labelledby="currentScenarioHeading" *ngIf="draft">
+      <h2 id="currentScenarioHeading">Current Scenario</h2>
+      <article class="currentCard">
+        <button class="currentCardInfo" type="button" (click)="resumeDraft()" aria-label="Resume current scenario">
+          <span class="currentCardBadge">{{ draftStepLabel }}</span>
+          <span class="currentCardTitle">{{ draft.title }}</span>
+          <span class="currentCardRole">{{ draft.role }}</span>
+        </button>
+        <div class="currentCardActions">
+          <button class="currentCardDelete" type="button" (click)="deleteDraft()" aria-label="Delete current scenario" title="Delete current scenario"><lucide-icon [img]="icons.Trash2" [size]="16"></lucide-icon></button>
+          <button class="currentCardResume" type="button" (click)="resumeDraft()" aria-label="Continue current scenario" title="Resume current scenario"><lucide-icon [img]="icons.ArrowRight" [size]="18"></lucide-icon></button>
+        </div>
+      </article>
+    </section>
+
+    <section class="homeScenarios assignedScenarios" aria-labelledby="assignedCallsHeading" [attr.aria-busy]="loading">
+      <div class="homeSectionHeading">
+        <div>
+          <h2 id="assignedCallsHeading">Assigned Calls</h2>
+          <p>Upcoming character calls grouped by scenario.</p>
+        </div>
+        <span>{{ createdScenarios.length }} assigned</span>
+      </div>
+      <div class="errorBanner" role="alert" *ngIf="error"><span>{{ error }}</span></div>
+      <p class="homeEmptyState" role="status" *ngIf="loading">Loading calls...</p>
+      <p class="homeEmptyState" *ngIf="!loading && !error && !createdScenarios.length">No calls are currently assigned.</p>
+      <div class="assignedCallList" *ngIf="!loading">
+        <article class="assignedCallGroup" *ngFor="let record of createdScenarios">
+          <div class="assignedCallGroupHeading">
+            <div>
+              <h3>{{ record.preview.scenarioTitle || sourceSummary(record) }}</h3>
+              <p *ngIf="record.createdAt">Created {{ record.createdAt | date:'mediumDate' }}</p>
+            </div>
+            <span>1 call</span>
+          </div>
+          <div class="assignedCallRow">
+            <div><span>Call 1</span><strong>{{ record.preview.chatbotRole || 'Role not specified' }}</strong></div>
+            <div class="assignedCallActions">
+              <button class="assignedLaunchButton" type="button" (click)="onLaunchScenario(record)" [disabled]="launchingScenarioId !== null || deletingScenarioId !== null"
+                [attr.aria-label]="'Launch call: ' + (record.preview.scenarioTitle || sourceSummary(record))">
+                <lucide-icon [img]="icons.Play" [size]="14"></lucide-icon>
+                <span>{{ launchingScenarioId === record.id ? 'Launching...' : 'Launch Call' }}</span>
+              </button>
+              <button *ngIf="isAdmin" class="assignedDeleteButton" type="button" (click)="onAdminDelete(record)"
+                [disabled]="launchingScenarioId !== null || deletingScenarioId !== null"
+                [attr.aria-label]="'Admin delete call: ' + (record.preview.scenarioTitle || sourceSummary(record))">
+                <lucide-icon [img]="icons.Trash2" [size]="14"></lucide-icon>
+                <span>{{ deletingScenarioId === record.id ? 'Deleting...' : 'Admin Delete' }}</span>
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </div>
+</main>

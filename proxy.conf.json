@@ -1,0 +1,17 @@
+{
+  "/chatbot": {
+    "target": "http://127.0.0.2:8787",
+    "changeOrigin": true
+  },
+  "/ui-api": {
+    "target": "http://127.0.0.2:8787",
+    "changeOrigin": true
+  },
+  "/imitate-api": {
+    "target": "https://imitate.designinteractive.net",
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/imitate-api": "/api/v1"
+    }
+  }
+}

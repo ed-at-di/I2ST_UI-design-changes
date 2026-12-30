@@ -1,0 +1,17 @@
+<div class="chatShell">
+  <app-runtime-chat-screen
+    [busy]="chatSession.busy"
+    [error]="chatSession.error"
+    [health]="chatSession.health"
+    [input]="chatSession.input"
+    (inputChange)="onInputChange($event)"
+    [messages]="chatSession.messages"
+    [nextStageLabel]="chatSession.nextStageLabel"
+    [scenario]="chatSession.scenario"
+    [session]="chatSession.session"
+    [status]="chatSession.status"
+    (exportScenario)="onExportScenario()"
+    (endSession)="onEndSession()"
+    (sendTurn)="onSendTurn()"
+  ></app-runtime-chat-screen>
+</div>

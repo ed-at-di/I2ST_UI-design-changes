@@ -1,0 +1,82 @@
+.errorShell {
+  min-height: calc(100vh - 4.875rem);
+  display: grid;
+  place-items: center;
+  padding: clamp(2rem, 8vw, 5rem);
+  background:
+    linear-gradient(135deg, var(--color-surface-gradient-1), var(--color-bg-alt)),
+    var(--color-bg);
+}
+
+.errorPanel {
+  width: min(100%, 42rem);
+  padding: clamp(1.5rem, 5vw, 2.5rem);
+  display: grid;
+  gap: 1.375rem;
+  border: 0.0625rem solid var(--color-danger-border);
+  border-radius: 0.5rem;
+  background: var(--color-surface);
+  box-shadow: 0 1rem 2.5rem var(--color-shadow-strong);
+}
+
+.errorIcon {
+  width: 4rem;
+  height: 4rem;
+  display: grid;
+  place-items: center;
+  border-radius: 0.5rem;
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.errorContent {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.errorContent h1 {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 650;
+  line-height: 1.05;
+}
+
+.errorLead {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.errorMessage {
+  max-height: 16rem;
+  margin: 0;
+  padding: 1rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border: 0.0625rem solid var(--color-border-light);
+  border-radius: 0.375rem;
+  background: var(--color-surface-subtle);
+  color: var(--color-danger-strong);
+  font-family: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.errorActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+@media (max-width: 32rem) {
+  .errorActions {
+    flex-direction: column;
+  }
+
+  .errorActions button {
+    width: 100%;
+  }
+}

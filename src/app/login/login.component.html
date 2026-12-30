@@ -1,0 +1,40 @@
+<div class="loginShell">
+  <section class="loginFormPanel" aria-labelledby="login-heading">
+    <div class="loginBrand">
+      <img src="/images/IIST-logo.png" alt="IIST" />
+    </div>
+    <form class="loginCard" (ngSubmit)="onSubmit()">
+      <header class="loginHeader">
+        <span class="loginEyebrow"><i aria-hidden="true"></i>I2ST Training Platform</span>
+        <h1 id="login-heading">Welcome back</h1>
+        <p class="loginSubtitle">Sign in to build, review, and run interactive training scenarios.</p>
+      </header>
+
+      <label class="studioField">
+        <span>Email address</span>
+        <input name="username" type="email" autocomplete="username" [(ngModel)]="username" placeholder="Enter your email address" [disabled]="busy" required />
+      </label>
+
+      <label class="studioField">
+        <span>Password</span>
+        <input name="password" type="password" autocomplete="current-password" [(ngModel)]="password" placeholder="Enter your password" [disabled]="busy" required />
+      </label>
+
+      <div class="loginOptions">
+        <label>
+          <input type="checkbox" name="rememberMe" [(ngModel)]="rememberMe" />
+          <span>Remember username</span>
+        </label>
+        <button type="button">Forgot password?</button>
+      </div>
+
+      <p class="loginError" role="alert" *ngIf="error">{{ error }}</p>
+
+      <button type="submit" class="primaryButton loginSubmit" [disabled]="busy || !username.trim() || !password"><span>{{ busy ? 'Signing in...' : 'Sign in' }}</span><lucide-icon [img]="icons.ArrowRight" [size]="18"></lucide-icon></button>
+      <p class="loginPrototypeNote">Prototype access — the sign-in button will take you directly into the experience.</p>
+    </form>
+    <p class="loginLegal">Interactive scenario training and evaluation</p>
+  </section>
+
+  <aside class="loginBrandPanel" aria-hidden="true"></aside>
+</div>

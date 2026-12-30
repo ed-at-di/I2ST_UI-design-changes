@@ -1,0 +1,236 @@
+/* ---------------------------------------------------------------- */
+/* Color tokens — the single source of truth for every color in the */
+/* app. Components/pages should always reference one of these       */
+/* custom properties instead of hardcoding a hex/rgb value.          */
+/* ---------------------------------------------------------------- */
+:root {
+  /* Brand / accent (teal) */
+  --color-primary: #078da2;
+  --color-primary-strong: #0d94a9;
+  --color-primary-border: #76c6d6;
+  --color-primary-text: #118ea3;
+  --color-primary-soft-border: #7bcde0;
+  --color-primary-soft-text: #37aeca;
+  --color-primary-accent-text: #1498ae;
+  --color-primary-tint: #d6f0f5;
+  --color-primary-tint-border: #a8dbe6;
+  --color-info-icon: #188da7;
+  --color-info-border: #b9dce4;
+  --color-info-bg: #f7fcfd;
+  --color-info-text: #4d6570;
+  --color-info-shadow: rgba(25, 45, 58, 0.16);
+
+  /* Surfaces / backgrounds */
+  --color-bg: #f4f6f8;
+  --color-bg-alt: #e9f0f2;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #fbfcfd;
+  --color-surface-input: #fbfbfc;
+  --color-surface-muted: #f8f9fa;
+  --color-surface-disabled: #f0f4f8;
+  --color-surface-gradient-1: #fbfdfd;
+  --color-surface-gradient-2: #f4f9fa;
+
+  /* Borders */
+  --color-border: #d9e1e5;
+  --color-border-light: #e3e9ed;
+  --color-border-lighter: #eef2f4;
+  --color-border-subtle: #e1e8ec;
+  --color-border-input: #cfd7dc;
+  --color-border-boxed: #e2e6e9;
+  --color-border-strong: #9aa8b8;
+  --color-border-composer: #e4ecef;
+  --color-border-avatar-stage: #dbe5e8;
+
+  /* Text */
+  --color-text: #18202a;
+  --color-text-strong: #283544;
+  --color-text-heading: #4a535d;
+  --color-text-muted: #66737f;
+  --color-text-subtle: #6a737c;
+  --color-text-soft: #87929b;
+  --color-text-body: #374451;
+  --color-text-secondary: #596672;
+  --color-text-tertiary: #5f6d78;
+  --color-text-quaternary: #69737c;
+  --color-text-boxed: #6b747c;
+  --color-text-faint: #8a98a3;
+  --color-text-bubble-label: #66717c;
+  --color-text-session-strip: #72808a;
+  --color-text-typing-dot: #8b9aae;
+
+  /* Status */
+  --color-success-border: #b9ddcd;
+  --color-success-bg: #f1faf6;
+  --color-success-text: #167156;
+  --color-warning: #ffad15;
+  --color-warning-border: #ffad158c;
+  --color-warning-bg: #ffad151a;
+  --color-warning-text: #704600;
+  --color-danger: #b3261e;
+  --color-danger-strong: #8f2b22;
+  --color-danger-border: #f0b8b1;
+  --color-danger-bg: #fff2f0;
+  --color-builder-border: #dce5e9;
+  --color-builder-preview-border: #cfdde2;
+  --color-builder-panel: #f8fafb;
+  --color-builder-preview-bg: #f5f8f9;
+  --color-builder-review-border: #d5e4e8;
+  --color-builder-review-text: #536a73;
+  --color-builder-copy-border: #e5c78c;
+  --color-builder-copy-bg: #fffaf0;
+  --color-builder-copy-icon: #f5e5bd;
+  --color-builder-copy-text: #8a6313;
+  --color-home-call-border: #bedde3;
+  --color-home-call-divider: #dbe9ec;
+  --color-home-call-heading-bg: #f6fafb;
+  --color-home-call-heading: #19343d;
+  --color-home-call-meta: #74808a;
+
+  /* Runtime chat surface */
+  --color-runtime-dark: #1f2b36;
+  --color-runtime-navy: #253244;
+  --color-runtime-bubble-avatar-bg: #e9ecef;
+  --color-runtime-bubble-avatar-text: #1f2b36;
+  --color-runtime-bubble-avatar-label: #596672;
+  --color-runtime-bubble-trainee-bg: #0d6f5d;
+  --color-avatar-gradient-1: #a8c5ca;
+  --color-avatar-gradient-2: #455b65;
+  --color-avatar-gradient-3: #17202b;
+  --color-runtime-meter-blue: #5577b8;
+  --color-runtime-meter-gold: #c99322;
+  --color-emotion-joy: #f2ce00;
+  --color-emotion-trust: #6b8e23;
+  --color-emotion-fear: #228b22;
+  --color-emotion-surprise: #74c7e8;
+  --color-emotion-sadness: #1e90ff;
+  --color-emotion-disgust: #6a5acd;
+  --color-emotion-anger: #ff4b2e;
+  --color-emotion-anticipation: #ff8c00;
+
+  /* Alpha colors / effects */
+  --color-shadow: rgba(39, 53, 63, 0.08);
+  --color-shadow-strong: rgba(24, 32, 42, 0.12);
+  --color-focus-ring: rgba(13, 148, 169, 0.14);
+  --color-runtime-highlight: rgba(211, 238, 229, 0.55);
+  --color-runtime-stage-start: rgba(16, 22, 31, 0.94);
+  --color-runtime-stage-end: rgba(44, 55, 64, 0.72);
+  --color-runtime-outline: rgba(255, 255, 255, 0.18);
+  --color-runtime-overlay: rgba(255, 255, 255, 0.14);
+  --color-runtime-text-muted: rgba(255, 255, 255, 0.7);
+  --color-runtime-text-secondary: rgba(255, 255, 255, 0.78);
+  --color-runtime-bubble-shadow: rgba(26, 42, 55, 0.08);
+  --color-runtime-trainee-shadow: rgba(13, 111, 93, 0.2);
+  --color-runtime-text-tertiary: rgba(255, 255, 255, 0.72);
+  --color-runtime-composer-bg: rgba(255, 255, 255, 0.96);
+  --color-runtime-composer-shadow: rgba(24, 42, 56, 0.05);
+  --color-runtime-wheel-guide: rgba(103, 120, 132, 0.28);
+  --color-runtime-wheel-active-shadow: rgba(46, 68, 82, 0.2);
+  --color-runtime-wheel-center: rgba(255, 255, 255, 0.9);
+  --color-runtime-wheel-caption-bg: rgba(244, 249, 250, 0.9);
+  --color-runtime-wheel-caption-text: #596672;
+  --color-runtime-wheel-caption-strong: #283544;
+}
+
+:root[data-theme='dark'] {
+  --color-builder-border: #355661;
+  --color-builder-preview-border: #355661;
+  --color-builder-panel: #102b36;
+  --color-home-call-border: #2c7280;
+  --color-home-call-divider: #29444f;
+  --color-home-call-heading-bg: #102b36;
+  --color-home-call-heading: #edf5f7;
+  --color-home-call-meta: #8fa4ad;
+  --color-builder-preview-bg: #0b2530;
+  --color-builder-review-border: #355661;
+  --color-builder-review-text: #c8d6dc;
+  --color-builder-copy-border: #7d6429;
+  --color-builder-copy-bg: #342d18;
+  --color-builder-copy-icon: #514321;
+  --color-builder-copy-text: #eac56c;
+  color-scheme: dark;
+  color: #dce7eb;
+  background: #071820;
+
+  --color-primary: #0d9db4;
+  --color-primary-strong: #16abc0;
+  --color-primary-border: #27798a;
+  --color-primary-text: #72d4e3;
+  --color-primary-soft-border: #367e8d;
+  --color-primary-soft-text: #86dce8;
+  --color-primary-accent-text: #76d7e4;
+  --color-primary-tint: #123943;
+  --color-primary-tint-border: #2c7280;
+  --color-info-icon: #86dce8;
+  --color-info-border: #355661;
+  --color-info-bg: #16323d;
+  --color-info-text: #c8d6dc;
+  --color-info-shadow: rgba(0, 0, 0, 0.38);
+
+  --color-bg: #071820;
+  --color-bg-alt: #071820;
+  --color-surface: #102b36;
+  --color-surface-subtle: #16323d;
+  --color-surface-input: #0b2530;
+  --color-surface-muted: #102b36;
+  --color-surface-disabled: #18313a;
+  --color-surface-gradient-1: #153641;
+  --color-surface-gradient-2: #12343f;
+
+  --color-border: #294753;
+  --color-border-light: #355661;
+  --color-border-lighter: #23414b;
+  --color-border-subtle: #294753;
+  --color-border-input: #3a626e;
+  --color-border-boxed: #355661;
+  --color-border-strong: #62808a;
+  --color-border-composer: #355661;
+  --color-border-avatar-stage: #355661;
+
+  --color-text: #dce7eb;
+  --color-text-strong: #edf5f7;
+  --color-text-heading: #c8d6dc;
+  --color-text-muted: #9eb0b8;
+  --color-text-subtle: #a9c2cb;
+  --color-text-soft: #8fa4ad;
+  --color-text-body: #c8d6dc;
+  --color-text-secondary: #b8cbd1;
+  --color-text-tertiary: #a9bdc4;
+  --color-text-quaternary: #9eb0b8;
+  --color-text-boxed: #a9bdc4;
+  --color-text-faint: #78919b;
+  --color-text-bubble-label: #9eb0b8;
+  --color-text-session-strip: #8fa4ad;
+  --color-text-typing-dot: #8fa4ad;
+
+  --color-danger: #f0a5aa;
+  --color-success-border: #397f68;
+  --color-success-bg: #12392e;
+  --color-success-text: #91dabb;
+  --color-warning-text: #f4d294;
+  --color-danger-strong: #f0a5aa;
+  --color-danger-border: #7b4c50;
+  --color-danger-bg: #3a2429;
+  --color-runtime-dark: #edf5f7;
+  --color-runtime-navy: #16323d;
+  --color-runtime-bubble-avatar-bg: #183743;
+  --color-runtime-bubble-avatar-text: #dce7eb;
+  --color-runtime-bubble-avatar-label: #a9c2cb;
+  --color-avatar-gradient-1: #294753;
+  --color-avatar-gradient-2: #1b3d49;
+  --color-avatar-gradient-3: #102b36;
+  --color-runtime-wheel-caption-bg: #16323d;
+  --color-runtime-wheel-caption-text: #c8d6dc;
+  --color-runtime-wheel-caption-strong: #edf5f7;
+  --color-emotion-joy: #f8dd62;
+  --color-emotion-trust: #a6c96a;
+  --color-emotion-fear: #65d46e;
+  --color-emotion-surprise: #8dd9f2;
+  --color-emotion-sadness: #65b8ff;
+  --color-emotion-disgust: #a99af5;
+  --color-emotion-anger: #ff8a72;
+  --color-emotion-anticipation: #e5b84b;
+  --color-shadow: rgba(0, 0, 0, 0.24);
+  --color-shadow-strong: rgba(0, 0, 0, 0.38);
+  --color-focus-ring: rgba(54, 169, 186, 0.24);
+}

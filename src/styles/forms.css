@@ -1,0 +1,47 @@
+/* Shared form control styling (inputs/selects/textareas) used across pages. */
+select,
+input[type="text"],
+input:not([type]),
+textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  border: 0.0625rem solid var(--color-border-input);
+  border-radius: 0.25rem;
+  background: var(--color-surface-input);
+  color: var(--color-text-body);
+  font-size: 0.875rem;
+  outline: none;
+}
+
+select,
+input[type="text"],
+input:not([type]) {
+  min-height: 1.625rem;
+  padding: 0 0.5625rem;
+}
+
+select {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+textarea {
+  min-height: 5.875rem;
+  padding: 0.5625rem;
+  resize: vertical;
+}
+
+select:focus,
+input:focus,
+textarea:focus {
+  border-color: var(--color-primary-strong);
+  box-shadow: 0 0 0 0.1875rem var(--color-focus-ring);
+}
+
+/* Shared "label + control" field wrapper used by the login form and the scenario studio form. */
+.studioField {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}

@@ -1,0 +1,572 @@
+.homeScreen {
+  width: 100%;
+  margin: 0;
+  padding: 2rem 1rem 4.375rem;
+  display: grid;
+  grid-template-columns: 17.5rem minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.homeUserCard,
+.homeHero {
+  border: 0.0625rem solid var(--color-border);
+  border-radius: 0.875rem;
+  background: var(--color-surface);
+}
+
+.homeUserCard {
+  display: grid;
+  gap: 0;
+  overflow: hidden;
+}
+
+.homeSidebar {
+  min-width: 0;
+  position: sticky;
+  top: 5.125rem;
+}
+
+.homeUserIdentity {
+  min-height: 18.75rem;
+  padding: 2rem;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.125rem;
+  background: var(--color-surface);
+  text-align: left;
+}
+
+.homeUserWelcome,
+.homeUserName,
+.homeUserMeta,
+.homeHero h1,
+.homeHeroSubtitle,
+.homeCurrentSection h2,
+.homeSectionHeading h2,
+.homeSectionHeading p,
+.homeEmptyState,
+.scenarioStudioLimitNotice,
+.scenarioCardRole,
+.scenarioCardTitle,
+.scenarioCardSituation {
+  margin: 0;
+}
+
+.homeUserWelcome,
+.homeUserRole,
+.homeUserTeam,
+.homeStatLabel,
+.homeHeroSubtitle,
+.homeSectionHeading p,
+.homeEmptyState,
+.scenarioCardSituation {
+  color: var(--color-text-muted);
+}
+
+.homeUserWelcome {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.homeUserName {
+  margin-top: 0;
+  color: var(--color-text-strong);
+  font-size: 2.625rem;
+  font-weight: 600;
+  line-height: 1.05;
+}
+
+.homeUserMeta {
+  margin-top: 0.5rem;
+  display: grid;
+  gap: 0.125rem;
+  font-size: 0.84375rem;
+  line-height: 1.4;
+}
+
+.homeUserRole {
+  font-weight: 500;
+}
+
+.homeUserTeam {
+  font-weight: 400;
+}
+
+.homeStatsRow {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+.homeSignOutSection {
+  padding: 0.75rem 1.25rem;
+  border-top: 0.0625rem solid var(--color-border);
+}
+
+.homeVersionSection {
+  padding: 0.5rem 1.75rem 0.875rem;
+  border-top: 0.0625rem solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.homeSignOutButton {
+  min-height: 2.25rem;
+  padding: 0 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4375rem;
+  border-radius: 0.4375rem;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+
+.homeSignOutButton:hover {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.homeStatTile {
+  min-width: 0;
+  min-height: 4.375rem;
+  padding: 0.75rem 2rem;
+  display: grid;
+  align-content: center;
+  gap: 0.125rem;
+  border-top: 0.0625rem solid var(--color-border);
+  text-align: left;
+}
+
+.homeStatValue {
+  color: var(--color-text-strong);
+  font-size: 1.625rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.homeStatLabel {
+  margin-top: 0;
+  color: var(--color-text-session-strip);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.homeMain {
+  min-width: 0;
+  display: grid;
+  gap: 2rem;
+}
+
+.errorBanner {
+  margin: 0.75rem 1rem 0;
+  padding: 0.5625rem 0.625rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 0.0625rem solid var(--color-danger-border);
+  border-radius: 0.375rem;
+  background: var(--color-danger-bg);
+  color: var(--color-danger-strong);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.homeHero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 2rem;
+  display: grid;
+  gap: 0.875rem;
+  background: linear-gradient(135deg, var(--color-surface), var(--color-surface-gradient-2));
+}
+
+.homeHero::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: min(56%, 45rem);
+  background: url('/images/lines-dots-art.png') right center / auto 100% no-repeat;
+  pointer-events: none;
+}
+
+.homeHero h1 {
+  position: relative;
+  z-index: 1;
+  color: var(--color-runtime-dark);
+  font-size: 2.125rem;
+  line-height: 1.2;
+}
+
+.homeHeroSubtitle {
+  position: relative;
+  z-index: 1;
+  max-width: 40rem;
+  margin-top: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.homeCreateActions {
+  position: relative;
+  z-index: 1;
+  margin-top: 0.875rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.homeCreateButtonWrap {
+  display: inline-flex;
+}
+
+.homeCreateButtonWrap[title] {
+  cursor: not-allowed;
+}
+
+.homeCreateButton {
+  width: fit-content;
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  font-size: 1rem;
+}
+
+.scenarioStudioLimitNotice {
+  margin-top: 0.75rem;
+  color: var(--color-danger-strong);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.homeScenarios h2 {
+  margin: 0 0 1.125rem;
+  color: var(--color-text-heading);
+  font-size: 1.25rem;
+}
+
+.homeCurrentSection {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.homeCurrentSection h2 {
+  margin: 0;
+  color: var(--color-text-heading);
+  font-size: 1.25rem;
+}
+
+.currentCard {
+  min-height: 6.5rem;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  border: 0.0625rem solid var(--color-primary-tint-border);
+  border-radius: 0.875rem;
+  background: linear-gradient(135deg, var(--color-surface-gradient-2), var(--color-surface));
+  transition: border-color 0.15s ease;
+}
+
+.currentCard:hover { border-color: var(--color-primary-strong); }
+
+.currentCardInfo {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.3125rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.currentCardBadge {
+  width: fit-content;
+  padding: 0.1875rem 0.625rem;
+  border-radius: 1.25rem;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font-size: 0.71875rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.currentCardTitle {
+  margin: 0;
+  color: var(--color-runtime-dark);
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.currentCard button:focus-visible { outline: 0.125rem solid var(--color-primary-strong); outline-offset: 0.25rem; }
+.currentCardDelete:hover { color: var(--color-danger); border-color: var(--color-danger-border); }
+
+.currentCardRole {
+  color: var(--color-text-muted);
+  font-size: 0.84375rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.currentCardActions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.currentCardDelete,
+.currentCardResume {
+  width: 2.375rem;
+  height: 2.375rem;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 0.5rem;
+}
+
+.currentCardDelete {
+  border: 0.0625rem solid var(--color-border-light);
+  background: var(--color-surface);
+  color: var(--color-text-faint);
+}
+
+.currentCardResume {
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+
+.currentCardActions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.homeSectionHeading {
+  margin-bottom: 1.125rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.homeSectionHeading h2 {
+  margin-bottom: 0.25rem;
+}
+
+.homeSectionHeading p {
+  margin-top: 0;
+  color: var(--color-text-session-strip);
+  font-size: 0.84375rem;
+  font-weight: 650;
+}
+
+.homeSectionHeading>span {
+  flex: none;
+  padding: 0.375rem 0.625rem;
+  border: 0.0625rem solid var(--color-primary-tint-border);
+  border-radius: 62.4375rem;
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
+  font-size: 0.71875rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.assignedCallList {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.assignedCallGroup {
+  overflow: hidden;
+  border: 0.0625rem solid var(--color-home-call-border);
+  border-radius: 0.875rem;
+  background: var(--color-surface);
+}
+
+.assignedCallGroupHeading,
+.assignedCallRow {
+  padding: 1rem 1.125rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.125rem;
+}
+
+.assignedCallGroupHeading {
+  border-bottom: 0.0625rem solid var(--color-home-call-divider);
+  background: var(--color-home-call-heading-bg);
+}
+
+.assignedCallGroupHeading > div,
+.assignedCallRow > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.assignedCallGroupHeading h3 {
+  margin: 0 0 0.25rem;
+  color: var(--color-home-call-heading);
+  font-size: 1rem;
+}
+
+.assignedCallGroupHeading p,
+.assignedCallGroupHeading > span,
+.assignedCallRow > div > span {
+  margin: 0;
+  color: var(--color-home-call-meta);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.assignedCallGroupHeading > span {
+  flex: none;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+
+.assignedCallRow > div {
+  display: grid;
+  gap: 0.1875rem;
+}
+
+.assignedCallRow strong {
+  color: var(--color-home-call-heading);
+}
+
+.assignedCallRow > .assignedCallActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.assignedLaunchButton,
+.assignedDeleteButton {
+  min-height: 2.375rem;
+  padding: 0 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4375rem;
+  border: 0.0625rem solid var(--color-primary);
+  border-radius: 0.4375rem;
+  background: var(--color-primary);
+  color: var(--color-surface);
+  font-size: 0.78125rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.assignedLaunchButton:hover {
+  border-color: var(--color-primary-strong);
+  background: var(--color-primary-strong);
+}
+
+.assignedDeleteButton {
+  background: var(--color-surface);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger);
+}
+
+.assignedDeleteButton:hover { border-color: var(--color-danger); }
+.assignedDeleteButton:focus-visible { outline: 0.125rem solid var(--color-danger); outline-offset: 0.125rem; }
+
+.assignedLaunchButton:disabled,
+.assignedDeleteButton:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.clearScenariosButton {
+  min-height: 2.375rem;
+  padding: 0 0.875rem;
+  font-size: 0.8125rem;
+}
+
+.homeEmptyState {
+  padding: 0;
+  color: var(--color-text-faint);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+
+@media (max-width: 50rem) {
+  .homeScreen {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: 1.5rem 1rem 2rem;
+  }
+
+  .homeSidebar {
+    width: 100%;
+    position: static;
+  }
+
+  .homeHero {
+    padding: 1.5rem;
+  }
+
+  .homeUserIdentity {
+    min-height: 0;
+  }
+
+  .homeStatsRow {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .homeStatTile {
+    padding: 0.75rem 0.25rem;
+    border-top: 0;
+    border-right: 0.0625rem solid var(--color-border);
+    text-align: center;
+  }
+
+  .homeStatTile:nth-child(even) {
+    border-right: 0;
+  }
+
+  .homeStatTile:nth-child(-n + 2) {
+    border-bottom: 0.0625rem solid var(--color-border);
+  }
+}
+
+@media (max-width: 35rem) {
+  .homeHero h1 {
+    font-size: 1.625rem;
+  }
+
+  .homeHero::after {
+    right: -18%;
+    width: 82%;
+    opacity: 0.35;
+  }
+
+  .homeCreateActions,
+  .homeCreateButtonWrap,
+  .homeCreateButton {
+    width: 100%;
+  }
+
+  .homeSectionHeading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .assignedCallRow { flex-wrap: wrap; }
+}

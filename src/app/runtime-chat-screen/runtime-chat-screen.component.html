@@ -1,0 +1,177 @@
+<main class="runtimeScreen">
+    <header aria-label="Session controls" class="runtimeToolbar">
+        <div class="runtimeSessionHeading">
+            <span>Call {{ activeStageIndex + 1 }} of {{ calls.length }} · {{ avatarName }} · {{ roleLabel }}</span>
+            <h1>{{ scenarioTitle }}</h1>
+        </div>
+        <div class="runtimeToolbarActions">
+            <span *ngIf="status" class="runtimeToolbarStatus" role="status">{{ status }}</span>
+            <button (click)="exportScenario.emit()" [disabled]="busy || !scenario" class="runtimeToolbarAction" type="button">
+                <lucide-icon [img]="icons.FileSpreadsheet" [size]="16"></lucide-icon>
+                <span>Export Session</span>
+            </button>
+            <button (click)="onEndSession()" [disabled]="busy || !session?.session_id"
+                    class="runtimeToolbarAction endSessionButton" type="button">
+                <lucide-icon [img]="nextStageLabel ? icons.ArrowRight : icons.LogOut" [size]="16"></lucide-icon>
+                <span>{{ nextStageLabel ? 'Finish call' : 'Finish & review' }}</span>
+            </button>
+            <button #drawerLauncher class="runtimeToolbarAction" type="button" (click)="setDetails(true)"
+                    [hidden]="showDetails" aria-label="Open conversation panels" aria-controls="runtime-details-content" [attr.aria-expanded]="showDetails">
+                <lucide-icon [img]="icons.PanelRightOpen" [size]="20"></lucide-icon>
+            </button>
+        </div>
+    </header>
+
+    <div *ngIf="error" class="runtimeError" role="alert">{{ error }}</div>
+
+    <section class="runtimeExperience" [class.detailsClosed]="!showDetails">
+        <section class="runtimeAvatarMain" aria-label="Current call">
+            <header class="runtimeCharacterHeading">
+                <span>Talking to</span><strong>{{ avatarName }}</strong>
+                <div class="runtimeCharacterActions">
+                    <small>{{ roleLabel }} · Call {{ activeStageIndex + 1 }} of {{ calls.length }}</small>
+                    <button *ngIf="textToSpeech.supported" (click)="toggleSpeech()"
+                            [attr.aria-pressed]="textToSpeech.enabled" [class.active]="textToSpeech.enabled"
+                            class="runtimeToolbarAction" type="button">
+                        <lucide-icon [img]="textToSpeech.enabled ? icons.Volume2 : icons.VolumeX" [size]="16"></lucide-icon>
+                        <span>{{ textToSpeech.enabled ? 'Voice on' : 'Voice off' }}</span>
+                    </button>
+                </div>
+            </header>
+            <div class="runtimeAvatarEnvironment"><div class="runtimeAvatarViewport">
+            <div [attr.data-avatar-state]="avatarState.availability || 'ready'" class="runtimeAvatarStage">
+                <div *ngIf="!unityLoaded || !avatarConfigured" aria-hidden="true" class="runtimeAvatarPortrait">
+                    <lucide-icon [img]="avatarStatusIcon" [size]="92"></lucide-icon>
+                </div>
+                <canvas #unityCanvas [style.visibility]="avatarConfigured ? 'visible' : 'hidden'"
+                        [attr.aria-hidden]="!avatarConfigured" aria-label="3D Avatar" class="runtimeAvatarCanvas" id="unity-canvas"></canvas>
+                <p *ngIf="!unityLoaded" class="runtimeAvatarStatusDetail">{{ unityError || unityStatus }}</p>
+                <p *ngIf="unityLoaded && avatarConfigurationNotice" class="runtimeAvatarStatusDetail" role="status">{{ avatarConfigurationNotice }}</p>
+            </div>
+            </div></div>
+            <div *ngIf="latestAvatar?.replyNotice as notice; else avatarSpeech" class="runtimeLiveResponse" role="status">
+                <span class="runtimeSpeakerLabel">Response unavailable</span>
+                <p>{{ replyNoticeText(notice) }}</p>
+            </div>
+            <ng-template #avatarSpeech>
+                <div class="runtimeLiveResponse">
+                    <span class="runtimeSpeakerLabel">{{ avatarName }} just said</span>
+                    <p>{{ latestAvatarText }}</p>
+                    <button (click)="textToSpeech.speaking ? stopSpeech() : speakLatestAvatar()"
+                            *ngIf="textToSpeech.supported"
+                            [disabled]="!latestAvatar"
+                            [attr.aria-label]="textToSpeech.speaking ? 'Stop speaking' : 'Replay audio'"
+                            [title]="textToSpeech.speaking ? 'Stop speaking' : 'Replay audio'"
+                            class="runtimeLiveResponseButton" type="button">
+                        <lucide-icon [img]="textToSpeech.speaking ? icons.Square : icons.Volume2" [size]="15"></lucide-icon>
+                    </button>
+                </div>
+            </ng-template>
+            <footer class="runtimeComposerShell">
+                <p *ngIf="startingListening || listening" class="runtimeMicrophoneStatus"
+                   [class.recording]="listening && !speechToText.stopping" role="status">
+                    <lucide-icon [img]="icons.Mic" [size]="16" aria-hidden="true"></lucide-icon>
+                    <span>
+                        <strong>{{ speechToText.stopping ? 'Finishing transcription' : startingListening ? 'Starting microphone' : 'Microphone recording' }}</strong>
+                        <span>{{ speechToText.stopping ? 'Please wait before reviewing and sending.' : startingListening ? 'Allow access if prompted. Select the microphone again to cancel.' : 'Stop to review, or edit the transcript to stop recording.' }}</span>
+                    </span>
+                </p>
+                <p *ngIf="voiceError" class="runtimeVoiceError" role="alert">{{ voiceError }}</p>
+                <p *ngIf="!speechToText.supported" class="runtimeVoiceError" role="status">Microphone input requires a supported browser on HTTPS or localhost. You can continue typing your response.</p>
+                <p *ngIf="textToSpeech.error" class="runtimeVoiceError" role="alert">{{ textToSpeech.error }}</p>
+                <form (ngSubmit)="onSubmit()" class="runtimeComposer">
+                    <div class="runtimeDraftField">
+                        <div class="runtimeDraftLabelRow">
+                            <label for="runtime-response">Your response</label>
+                            <span>Enter to send · Shift+Enter for a new line</span>
+                        </div>
+                        <textarea #composerInput (keydown)="onComposerKeydown($event)" (ngModelChange)="onInputChange($event)"
+                                  [disabled]="busy || !session?.session_id" [ngModel]="input"
+                                  [placeholder]="listening ? 'Listening... recognized speech will appear here.' : 'Type your trainee response or use the microphone...'"
+                                  id="runtime-response" name="composerInput" rows="2"></textarea>
+                        <button (click)="toggleListening()"
+                                [attr.aria-label]="speechToText.stopping ? 'Finishing transcription' : startingListening ? 'Cancel microphone startup' : listening ? 'Stop voice capture' : speechToText.supported ? 'Start voice capture' : 'Speech input unavailable'"
+                                [attr.aria-pressed]="listening" [attr.aria-busy]="startingListening || speechToText.stopping" [class.active]="listening"
+                                [disabled]="speechToText.stopping || (!(startingListening || listening) && (busy || !session?.session_id || !speechToText.supported))"
+                                class="voiceButton" type="button">
+                            <lucide-icon [img]="listening ? icons.MicOff : icons.Mic" [size]="18"></lucide-icon>
+                        </button>
+                        <button [disabled]="busy || speechToText.stopping || !input.trim() || !session?.session_id" aria-label="Send"
+                                class="sendButton" type="submit">
+                            <lucide-icon [img]="icons.Send" [size]="18"></lucide-icon>
+                        </button>
+                    </div>
+                </form>
+            </footer>
+        </section>
+
+        <nav class="runtimeStageSwitcher" aria-label="Scenario calls">
+            <h2>Scenario calls</h2>
+            <ol>
+                <li *ngFor="let call of calls; let i = index" [class.active]="i === activeStageIndex"
+                    [class.complete]="i < activeStageIndex" [attr.aria-current]="i === activeStageIndex ? 'step' : null">
+                    <strong>Call {{ i + 1 }}</strong>
+                    <span>{{ call.characterName }}</span>
+                    <span *ngIf="call.characterName !== call.roleLabel">{{ call.roleLabel }}</span>
+                    <small>{{ i === activeStageIndex ? 'Current call' : i < activeStageIndex ? 'Completed' : 'Not started' }}</small>
+                    <button *ngIf="i === activeStageIndex" (click)="onEndSession()" [disabled]="busy || !session?.session_id"
+                            class="runtimeCallAdvance" type="button">
+                        <lucide-icon [img]="icons.CheckCircle2" [size]="16"></lucide-icon>
+                        <span>{{ nextStageLabel ? 'Finish call and go to Call ' + (i + 2) : 'Finish call and view assessment' }}</span>
+                    </button>
+                </li>
+            </ol>
+        </nav>
+
+        <aside class="runtimeDetailsDrawer" [hidden]="!showDetails" aria-label="Call details" (keydown.escape)="setDetails(false)">
+            <header class="runtimeDrawerHeader">
+                <div class="runtimeDrawerPanelToggles" aria-label="Drawer panels">
+                    <button type="button" [attr.aria-pressed]="showTranscript" aria-controls="runtime-transcript" (click)="showTranscript = !showTranscript"><lucide-icon [img]="icons.MessageSquareText" [size]="16"></lucide-icon>Transcript</button>
+                    <button type="button" [attr.aria-pressed]="showMind" aria-controls="runtime-state-of-mind" (click)="showMind = !showMind">State of Mind</button>
+                </div>
+                <button #drawerClose class="runtimeDrawerClose" type="button" aria-label="Close conversation panels" (click)="setDetails(false)"><lucide-icon [img]="icons.PanelRightClose" [size]="20"></lucide-icon></button>
+            </header>
+            <div class="runtimeDetailsContent" id="runtime-details-content" [class.singlePanel]="!showMind || !showTranscript">
+                <section [hidden]="!showMind" id="runtime-state-of-mind" aria-label="Avatar state of mind" class="runtimeMindPanel">
+                    <div class="runtimePanelHeader">
+                        <div><h2>State of Mind</h2><span>Emotion wheel</span></div>
+                    </div>
+                    <div class="emotionWheelShell">
+                        <app-emotion-wheel [scores]="wheelScores" [personName]="avatarName" [busy]="busy" [fixedScale]="true"
+                                           [expressionEmotion]="avatarExpression?.emotion ?? null"></app-emotion-wheel>
+                        <p *ngIf="expressionNote" class="emotionUnavailable" aria-live="polite">{{ expressionNote }}</p>
+                        <p *ngIf="!wheelScores" class="emotionUnavailable">Emotions have not been estimated.</p>
+                    </div>
+                </section>
+                <section [hidden]="!showTranscript" id="runtime-transcript" aria-label="Conversation transcript" class="runtimeTranscriptPanel">
+                    <div class="runtimePanelHeader">
+                        <div><h2>Transcript</h2><span>{{ messages.length }} messages</span></div>
+                        <lucide-icon [img]="icons.MessageSquareText" [size]="18"></lucide-icon>
+                    </div>
+                    <div #transcript aria-live="polite" class="runtimeTranscript">
+                        <article *ngFor="let message of messages" [ngClass]="message.role" class="runtimeMessageRow">
+                            <div [ngClass]="message.role" class="runtimeBubble">
+                                <span>{{ message.replyNotice ? 'Chat status' : message.role === 'avatar' ? avatarName : 'You' }}
+                                    <em *ngIf="message.latencyMs !== undefined">
+                                        <lucide-icon [img]="icons.Clock3" [size]="12"></lucide-icon>
+                                        {{ formatLatency(message.latencyMs) }}
+                                    </em>
+                                </span>
+                                <p>{{ message.replyNotice ? replyNoticeText(message.replyNotice) : message.text }}</p>
+                                <button (click)="replayAvatar(message)"
+                                        *ngIf="message.role === 'avatar' && !message.replyNotice && textToSpeech.supported"
+                                        aria-label="Read this response aloud" title="Read this response aloud"
+                                        class="runtimeReplayButton" type="button">
+                                    <lucide-icon [img]="icons.Volume2" [size]="14"></lucide-icon>
+                                </button>
+                            </div>
+                            <time>{{ formatTime(message.createdAt) }}</time>
+                        </article>
+                        <div *ngIf="busy" class="runtimeTypingLine" role="status">Waiting for response...</div>
+                    </div>
+                </section>
+                <p *ngIf="!showMind && !showTranscript" class="runtimePanelEmpty">Select Transcript or State of Mind to show a panel.</p>
+            </div>
+        </aside>
+    </section>
+</main>

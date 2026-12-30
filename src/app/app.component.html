@@ -1,0 +1,58 @@
+<header class="appBanner" [class.appBannerWizard]="wizardStep >= 0" *ngIf="showBanner">
+  <button *ngIf="wizardStep < 0; else wizardHome" class="appBannerTitle" type="button" (click)="onGoHome()" aria-label="I2ST home">
+    <img class="appBannerLogo" src="/images/IIST-logo.png" alt="IIST" />
+    <span class="appBannerBrand">Scenario Studio</span>
+  </button>
+  <ng-template #wizardHome><button class="appBannerBack" type="button" (click)="onGoHome()" aria-label="Back to Home" title="Back to Home"><lucide-icon [img]="themeIcons.ArrowLeft" [size]="19" /></button></ng-template>
+  <nav *ngIf="wizardStep >= 0" class="wizardNavigation" aria-label="Scenario creation progress">
+    <ol class="wizardStepper">
+      <li *ngFor="let step of wizardSteps; let i = index" [class.active]="i === wizardStep" [class.done]="wizardVisitedSteps.has(i) && i !== wizardStep" [attr.aria-current]="i === wizardStep ? 'step' : null">
+        <button type="button" [attr.aria-label]="step.label" [disabled]="!wizardVisitedSteps.has(i) || i === wizardStep" (click)="goToWizardStep(i)">
+          <span class="wizardStepperDot"><lucide-icon *ngIf="wizardVisitedSteps.has(i) && i !== wizardStep; else stepNumber" [img]="themeIcons.Check" [size]="12" /><ng-template #stepNumber>{{ i + 1 }}</ng-template></span><span class="wizardStepperLabel">{{ step.label }}</span>
+        </button>
+      </li>
+    </ol>
+  </nav>
+  <div class="appBannerUser" *ngIf="wizardStep < 0">
+    <button
+      class="appBannerThemeToggle"
+      type="button"
+      (click)="toggleTheme()"
+      [attr.aria-label]="theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+      [title]="theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+    >
+      <lucide-icon [img]="theme === 'dark' ? themeIcons.Sun : themeIcons.Moon" [size]="17"></lucide-icon>
+    </button>
+  </div>
+</header>
+
+<router-outlet></router-outlet>
+
+<div
+  class="dod-banner-overlay"
+  *ngIf="showDodBanner"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="dod-banner-title"
+  aria-describedby="dod-banner-description"
+>
+  <div class="dod-banner-dialog">
+    <div class="dod-banner-header">
+      <h2 id="dod-banner-title">WARNING NOTICE AND CONSENT TO MONITORING</h2>
+    </div>
+    <div class="dod-banner-body" id="dod-banner-description">
+      <p>You are accessing a U.S. Government (USG) Information System (IS) that is provided for USG-authorized use only.</p>
+      <p>By using this IS (which includes any device attached to this IS), you consent to the following conditions:</p>
+      <ul>
+        <li>The USG routinely intercepts and monitors communications on this IS for purposes including, but not limited to, penetration testing, COMSEC monitoring, network operations and defense, personnel misconduct (PM), law enforcement (LE), and counterintelligence (CI) investigations.</li>
+        <li>At any time, the USG may inspect and seize data stored on this IS.</li>
+        <li>Communications using, or data stored on, this IS are not private, are subject to routine monitoring, interception, and search, and may be disclosed or used for any USG-authorized purpose.</li>
+        <li>This IS includes security measures (e.g., authentication and access controls) to protect USG interests--not for your personal benefit or privacy.</li>
+        <li>Notwithstanding the above, using this IS does not constitute consent to PM, LE or CI investigative searching or monitoring of the content of privileged communications, or work product, related to personal representation or services by attorneys, psychotherapists, or clergy, and their assistants. Such communications and work product are private and confidential. See User Agreement for details.</li>
+      </ul>
+    </div>
+    <div class="dod-banner-footer">
+      <button class="dod-banner-accept-btn" type="button" (click)="acknowledgeBanner()" id="dod-banner-accept" autofocus>OK</button>
+    </div>
+  </div>
+</div>

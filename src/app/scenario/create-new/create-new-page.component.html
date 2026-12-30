@@ -1,0 +1,460 @@
+<main class="callLobbyScreen" *ngIf="inLobby; else wizard">
+  <button class="callLobbyBack" type="button" (click)="editStep(6)" [disabled]="launching">
+    <lucide-icon [img]="icons.ArrowLeft" [size]="16" /><span>Back to scenario</span>
+  </button>
+  <section class="callLobbyHero">
+    <div class="callLobbyDateTile" aria-hidden="true"><span>Today</span><strong>{{ today }}</strong></div>
+    <div>
+      <span class="callLobbyEyebrow"><lucide-icon [img]="icons.CalendarDays" [size]="16" />Scenario calls</span>
+      <h1>{{ title }}</h1>
+      <p>Complete each character conversation in order. Finished calls stay visible in the schedule.</p>
+    </div>
+  </section>
+  <p class="fieldHelperText" role="status" *ngIf="launching">{{ chat.status || 'Preparing your private case...' }} Keep this page open.</p>
+  <div class="errorBanner" role="alert" *ngIf="launchError">{{ launchError }}</div>
+  <div class="errorBanner" role="alert" *ngIf="draftError">{{ draftError }}</div>
+  <section class="callAgenda" aria-label="Scenario call schedule">
+    <article class="callAgendaItem" *ngFor="let stage of stages; let i = index" [class.current]="i === 0" [class.upcoming]="i > 0">
+      <div class="callAgendaTime"><lucide-icon [img]="icons.Clock3" [size]="16" /><span>{{ i === 0 ? 'Ready now' : 'After call ' + i }}</span></div>
+      <div class="callAgendaIdentity">
+        <span class="callAgendaAvatar"><lucide-icon [img]="icons.UserRound" [size]="22" /></span>
+        <div><small>Call {{ i + 1 }} of {{ stages.length }}</small><h2>{{ roleName(stage) }}</h2>
+          <p>{{ i === 0 ? 'This conversation is ready to begin.' : 'This call unlocks after the previous conversation.' }}</p></div>
+      </div>
+      <button *ngIf="i === 0; else upcoming" class="callJoinButton" type="button" (click)="launchChat()" [disabled]="!launchReady">
+        <lucide-icon [img]="icons.Video" [size]="18" /><span>{{ launching ? 'Joining...' : 'Join ' + roleName(stage) }}</span>
+      </button>
+      <ng-template #upcoming><span class="callUpcomingLabel">Upcoming</span></ng-template>
+    </article>
+  </section>
+</main>
+
+<ng-template #wizard>
+  <main class="wizardShell" [class.reviewMode]="step === 6">
+    <div class="errorBanner" role="alert" *ngIf="draftError">{{ draftError }}</div>
+    <div class="wizardWorkspace">
+      <section class="wizardBuilderColumn" [attr.aria-label]="existingMode ? 'Create from existing scenario' : 'Create new scenario'">
+        <div class="wizardCard">
+          <div class="wizardStepBody" [class.evaluationStepBody]="step === 4" [class.reviewStepBody]="step === 6" [ngSwitch]="step">
+            <ng-container *ngSwitchCase="0">
+              <h2>Create from Existing</h2>
+              <p class="wizardStepIntro">Select a scenario from the source library to use as the foundation, then customize its roleplay details in the next steps.</p>
+              <div class="studioGroup sourceScenarioSection">
+                <span class="studioLabel" id="source-label">Source Curriculum Scenario</span>
+                <span class="selectControl">
+                  <select class="sourceScenarioSelect" aria-labelledby="source-label" [ngModel]="sourceId" (ngModelChange)="selectSource($event)"
+                    [disabled]="sourcesLoading || !!sourcesError || !sources.length">
+                    <option value="" disabled>{{ sourcesLoading ? 'Loading scenarios...' : 'Select a curriculum scenario' }}</option>
+                    <option *ngFor="let item of sources" [value]="item.id">{{ item.title }}</option>
+                  </select><lucide-icon class="selectControlIcon" [img]="icons.ChevronDown" [size]="18" aria-hidden="true" />
+                </span>
+                <div class="sourceScenarioDetail">
+                  <ng-container *ngIf="source; else noSource"><p>{{ source.text }}</p><span>{{ source.reference }}</span></ng-container>
+                  <ng-template #noSource><p>Select a curriculum scenario to continue.</p></ng-template>
+                </div>
+                <p class="fieldHelperText" role="status" *ngIf="sourcesLoading">Loading the scenario library...</p>
+                <p class="fieldHelperText" role="status" *ngIf="sceneLoading">Extracting Navy building blocks...</p>
+                <div class="errorBanner" role="alert" *ngIf="sceneError">{{ sceneError }}
+                  <button class="secondaryButton compactActionButton" type="button" (click)="selectSource(sourceId)" [disabled]="sceneLoading">Retry</button></div>
+                <div class="errorBanner" role="alert" *ngIf="sourcesError">{{ sourcesError }}
+                  <button class="secondaryButton compactActionButton" type="button" (click)="loadSources()">Retry</button></div>
+                <p class="fieldHelperText" role="status" *ngIf="!sourcesLoading && !sourcesError && !sources.length">No curriculum scenarios are available.</p>
+              </div>
+              <p class="sourceCopyNotice">You're working from a copy. The original library scenario stays unchanged. Saving a new scenario is optional.</p>
+            </ng-container>
+
+            <ng-container *ngSwitchCase="1">
+              <h2>Assessment</h2>
+              <p class="wizardStepIntro">Choose the interpersonal-skills behaviors this scenario should assess across every character call.</p>
+              <label class="studioField kpaSelectionField">
+                <span class="studioLabel">Rubric* <app-info-note text="Select the rubric for the scenario." /></span>
+                <span class="selectControl">
+                  <select [ngModel]="rubricId" (ngModelChange)="selectRubric($event)" [disabled]="kpasLoading || !!kpasError || !rubrics.length">
+                    <option [ngValue]="null" disabled>{{ kpasLoading ? 'Loading rubrics...' : 'Select a rubric' }}</option>
+                    <option *ngFor="let option of rubrics" [ngValue]="option.id">{{ option.name }}</option>
+                  </select><lucide-icon class="selectControlIcon" [img]="icons.ChevronDown" [size]="18" aria-hidden="true" />
+                </span>
+                <span class="fieldHelperText">Selecting the rubric updates the behavior groups below.</span>
+              </label>
+              <p class="fieldHelperText" role="status" *ngIf="kpasLoading">Loading rubrics from IMITATE...</p>
+              <div class="errorBanner" role="alert" *ngIf="kpasError">{{ kpasError }}
+                <button class="secondaryButton compactActionButton" type="button" (click)="loadKpas()">Retry Rubrics</button></div>
+              <p class="fieldHelperText" role="status" *ngIf="!kpasLoading && !kpasError && !rubrics.length">No active rubrics are available for your organization.</p>
+              <div class="errorBanner" role="alert" *ngIf="assessmentWarning">{{ assessmentWarning }}</div>
+              <div class="errorBanner" role="alert" *ngIf="behaviors.length > 100">Select at most 100 behaviors across this rubric before continuing.</div>
+              <div class="studioGroup innerStudioGroup competencyGroup">
+                <span class="studioLabel">Rubric behaviors* <app-info-note text="Choose a full focus area or individual behaviors." /></span>
+                <p class="fieldHelperText">Select a whole subsection or adjust its individual behaviors.</p>
+                <p class="fieldHelperText" role="status" *ngIf="behaviorsLoading">Loading behaviors for the selected rubric...</p>
+                <div class="errorBanner" role="alert" *ngIf="behaviorsError">{{ behaviorsError }}
+                  <button class="secondaryButton compactActionButton" type="button" (click)="loadBehaviors()">Retry Behaviors</button></div>
+                <label class="assessmentBrowseSearch">
+                  <lucide-icon [img]="icons.Search" [size]="17" aria-hidden="true" />
+                  <input type="search" [(ngModel)]="assessmentSearch" placeholder="Search KPAs and behaviors" aria-label="Search KPAs and behaviors" />
+                </label>
+                <div class="kpaHierarchy assessmentBrowseResults">
+                  <p class="kpaEmptyPrompt" *ngIf="!selectedRubric">Select a rubric to view its behavior subsections.</p>
+                  <p class="fieldHelperText" role="status" *ngIf="selectedRubric && !behaviorsLoading && !behaviorsError && !availableBehaviors.length">No behaviors are available for this rubric.</p>
+                  <p class="kpaEmptyPrompt" *ngIf="focusAreas.length && !filteredFocusAreas.length">No KPAs or behaviors match your search.</p>
+                  <section class="kpaOption assessmentBrowseItem" *ngFor="let area of filteredFocusAreas">
+                    <div class="assessmentBrowseItemHeader">
+                    <button class="assessmentBrowseExpand" type="button" (click)="expandedFocus = expandedFocus === area.id ? '' : area.id"
+                      [attr.aria-expanded]="focusExpanded(area.id)" [attr.aria-label]="(focusExpanded(area.id) ? 'Collapse ' : 'Expand ') + area.title">
+                      <lucide-icon [img]="focusExpanded(area.id) ? icons.ChevronUp : icons.ChevronDown" [size]="19" />
+                    </button>
+                    <label class="checkRow kpaParentRow"><input type="checkbox" [disabled]="kpasLoading || !!kpasError || behaviorsLoading || !!behaviorsError || !area.details.length"
+                        [checked]="focusSelected(area.details)" [indeterminate]="focusPartial(area.details)" (change)="toggleFocus(area.details)" /><span>{{ area.title }}</span></label>
+                    <span class="assessmentBrowseCount">{{ selectedFocusCount(area.details) }} of {{ area.details.length }} selected</span>
+                    </div>
+                    <p class="fieldHelperText" *ngIf="!area.details.length">No behaviors are available for this KPA.</p>
+                    <div class="kpaBehaviorList assessmentBrowseBehaviors" *ngIf="focusExpanded(area.id)">
+                      <div class="assessmentBehaviorItem" *ngFor="let detail of area.details">
+                      <label class="checkRow kpaBehaviorRow">
+                        <input type="checkbox" [disabled]="kpasLoading || !!kpasError || behaviorsLoading || !!behaviorsError" [checked]="behaviors.includes(detail)"
+                          (change)="toggle(behaviors, detail)" /><span>{{ behaviorTitle(detail) }}</span></label>
+                      <p class="assessmentBehaviorDescription" *ngIf="behaviorDescription(detail)">{{ behaviorDescription(detail) }}</p>
+                      <ol class="assessmentRateAnchors" *ngIf="behaviorAnchors(detail).length" aria-label="Rating descriptions">
+                        <li *ngFor="let anchor of behaviorAnchors(detail)"><strong>{{ anchor.rate }}</strong><span>{{ anchor.description }}</span></li>
+                      </ol>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+              </div>
+            </ng-container>
+
+            <ng-container *ngSwitchCase="2">
+              <h2>Practice Opportunities</h2>
+              <p class="wizardStepIntro">Generate the learner decision map before adding workplace details or writing the scenario. Each opportunity connects a cue to an observable learner behavior and evidence or consequence.</p>
+              <div class="studioGroup generatedInputsSection" *ngIf="!usesTemplate">
+                <div class="sectionTitleRow"><span class="studioLabel">Scenario Factors</span>
+                  <button class="secondaryButton compactActionButton" type="button" (click)="randomizeCharacteristics()" [disabled]="evaluationBusy || personaBusy">
+                    <lucide-icon [img]="icons.Dices" [size]="15" /><span>Randomize</span></button></div>
+                <p class="persistentInfoNote">Choose factors that should shape the practice opportunities. Changing these later makes the map stale.</p>
+                <div class="studioGroup innerStudioGroup factorGroup">
+                  <span class="studioLabel">Scenario Factors* <app-info-note text="Choose the issues the learner should explore." /></span>
+                  <div class="checkboxGrid">
+                    <ng-container *ngFor="let factor of visibleFactors">
+                      <label class="checkRow" *ngIf="factor !== 'Other'; else decisionOtherFactor"><input type="checkbox" [checked]="selectedFactors.includes(factor)" [disabled]="evaluationBusy || personaBusy" (change)="toggle(selectedFactors, factor)" /><span>{{ factor }}</span></label>
+                      <ng-template #decisionOtherFactor><div class="checkRow otherRow"><label class="otherToggle"><input type="checkbox" [checked]="selectedFactors.includes(factor)" [disabled]="evaluationBusy || personaBusy" (change)="toggle(selectedFactors, factor)" /><span>Other</span></label>
+                          <input class="otherFactor" [(ngModel)]="otherFactor" [disabled]="!selectedFactors.includes('Other') || evaluationBusy || personaBusy" placeholder="Other" aria-label="Other scenario factor" /></div></ng-template>
+                    </ng-container>
+                  </div>
+                </div>
+                <div class="studioGroup innerStudioGroup complexityGroup">
+                  <span class="studioLabel">Additional Complexities <app-info-note text="Optional challenges that increase scenario difficulty." /></span>
+                  <div class="complexityStack">
+                    <ng-container *ngFor="let complexity of complexities">
+                      <label class="checkRow" *ngIf="complexity !== 'Other'; else decisionOtherComplexity"><input type="checkbox" [checked]="selectedComplexities.includes(complexity)" [disabled]="evaluationBusy || personaBusy" (change)="toggle(selectedComplexities, complexity)" /><span>{{ complexity }}</span></label>
+                      <ng-template #decisionOtherComplexity><div class="checkRow otherRow complexityOtherRow"><label class="otherToggle"><input type="checkbox" [checked]="selectedComplexities.includes('Other')" [disabled]="evaluationBusy || personaBusy" (change)="toggle(selectedComplexities, 'Other')" /><span>Other</span></label>
+                          <input class="otherFactor" [(ngModel)]="otherComplexity" [disabled]="!selectedComplexities.includes('Other') || evaluationBusy || personaBusy" placeholder="Other complexity" aria-label="Other complexity" /></div></ng-template>
+                    </ng-container>
+                  </div>
+                </div>
+              </div>
+              <label class="studioField"><span class="studioLabel">Other Details <em>(optional)</em> <app-info-note text="Additional context to consider when designing the learner opportunities." /></span>
+                <textarea [(ngModel)]="otherDetails" [disabled]="evaluationBusy || personaBusy" placeholder="Additional context for the learning opportunities and scenario."></textarea></label>
+              <div class="scenarioGenerationCallout">
+                <div><strong>{{ decisionMapReady ? 'Practice opportunities ready' : 'Generate the decision map' }}</strong>
+                  <p>The map is instructional guidance, not a fixed story outcome or chatbot script.</p></div>
+                <button class="primaryButton" type="button" (click)="generateDecisionDraft()" [disabled]="!decisionMapCanGenerate">
+                  <lucide-icon [img]="icons.Sparkles" [size]="16" /><span>{{ generatingDecisions ? 'Generating...' : hasDecisionMapDraft ? 'Regenerate Practice Opportunities' : 'Generate Practice Opportunities' }}</span></button>
+              </div>
+              <p class="fieldHelperText" role="status" *ngIf="hasDecisionMapDraft && !decisionMapReady">Your source, assessment, or authoring inputs changed. Regenerate the practice opportunities before continuing.</p>
+              <p class="fieldHelperText" role="status" *ngIf="!usesTemplate && !selectionValues(selectedFactors, otherFactor).length">Choose at least one scenario factor to generate the decision map.</p>
+              <div class="errorBanner" role="alert" *ngIf="decisionError">{{ decisionError }}
+                <button *ngIf="hasUnfinishedDecisions" class="secondaryButton" type="button" (click)="removeUnfinishedDecisions()">Remove unfinished opportunities</button>
+              </div>
+              <div class="decisionPointList" *ngIf="decisionPoints.length">
+                <article class="decisionPointCard" *ngFor="let point of decisionPoints; let index = index">
+                  <div class="sectionTitleRow"><span class="studioLabel">Opportunity {{ index + 1 }}</span>
+                    <button class="secondaryButton compactActionButton" type="button" (click)="removeDecision(index)" [disabled]="decisionPoints.length <= 1 || evaluationBusy || personaBusy" aria-label="Remove opportunity">
+                      <lucide-icon [img]="icons.Trash2" [size]="15" /><span>Remove</span></button></div>
+                  <label class="studioField"><span class="studioLabel">Cue*</span>
+                    <textarea [(ngModel)]="point.cue" [disabled]="generatingDecisions" maxlength="4000" placeholder="What situation or information should prompt the learner to act?"></textarea></label>
+                  <label class="studioField"><span class="studioLabel">Intended learner behavior*</span>
+                    <textarea [(ngModel)]="point.learnerBehavior" [disabled]="generatingDecisions" maxlength="4000" placeholder="What observable behavior should the learner demonstrate?"></textarea></label>
+                  <label class="studioField"><span class="studioLabel">Evidence or conditional consequence*</span>
+                    <textarea [(ngModel)]="point.consequence" [disabled]="generatingDecisions" maxlength="4000" placeholder="What evidence or conditional outcome would show the behavior?"></textarea></label>
+                </article>
+                <button class="secondaryButton compactActionButton" type="button" (click)="addDecision()" [disabled]="decisionPoints.length >= 6 || evaluationBusy || personaBusy">Add opportunity</button>
+              </div>
+            </ng-container>
+
+            <ng-container *ngSwitchCase="3">
+              <h2>Scenario Builder</h2>
+              <p class="wizardStepIntro">Review the workplace domain and generate compatible workplace details from the accepted practice opportunities.</p>
+              <div class="studioGroup scenarioDomainSection">
+                <span class="studioLabel">Scenario Domain* <app-info-note text="Keep the workplace setting and character titles consistent." /></span>
+                <p class="fieldHelperText" role="status" *ngIf="domainsLoading">Loading workplace domains...</p>
+                <div class="errorBanner" role="alert" *ngIf="domainsError">{{ domainsError }}
+                  <button class="secondaryButton compactActionButton" type="button" (click)="loadDomains()">Retry Domains</button></div>
+                <p class="fieldHelperText" role="status" *ngIf="!domainsLoading && !domainsError && !navyProfileAvailable">The United States Navy profile is unavailable in the current catalog.</p>
+                <div class="domainOptionGrid">
+                  <label class="domainOption" *ngFor="let option of ['Civilian', 'Military']" [class.selected]="domain === option"
+                    [class.disabled]="option === 'Civilian' || (option === 'Military' && !navyProfileAvailable)"
+                    [attr.title]="option === 'Civilian' ? 'Civilian and non-Navy military contexts are temporarily unavailable.' : null">
+                    <input type="radio" name="scenario-domain" [value]="option" [ngModel]="domain" (ngModelChange)="selectDomain($event)"
+                      [disabled]="domainsLoading || !!domainsError || option === 'Civilian' || (option === 'Military' && !navyProfileAvailable)" /><span>{{ option }}</span></label>
+                </div>
+                <label class="studioField compactField militaryBranchField" *ngIf="domain">
+                  <span>Military Branch*</span><span class="selectControl">
+                    <select [ngModel]="domainProfileId" (ngModelChange)="selectDomainProfile($event)" [disabled]="domainsLoading || !!domainsError || !navyProfileAvailable">
+                      <option value="" disabled>Select a branch</option>
+                      <option *ngFor="let option of branches" [value]="option.id" [disabled]="option.id !== 'military-navy'">{{ option.serviceBranch }}</option>
+                    </select><lucide-icon class="selectControlIcon" [img]="icons.ChevronDown" [size]="18" aria-hidden="true" /></span>
+                </label>
+              </div>
+              <section class="studioGroup templateSourceSummary" *ngIf="usesTemplate"><span class="studioLabel">Template scenario summary</span><p>{{ source?.text || 'Return to Source to select a scenario.' }}</p></section>
+              <p class="fieldHelperText" role="status" *ngIf="sceneLoading || structureBusy">Preparing scenario context automatically...</p>
+              <div class="errorBanner" role="alert" *ngIf="sceneError">{{ sceneError }}
+                <button class="secondaryButton compactActionButton" type="button" (click)="loadDomains()" [disabled]="domainsLoading || sceneLoading">Retry Context</button></div>
+              <div class="errorBanner" role="alert" *ngIf="structureError">{{ structureError }}
+                <button class="secondaryButton compactActionButton" type="button" (click)="generateStructure()" [disabled]="!structureReady">Retry Context</button></div>
+            </ng-container>
+
+            <ng-container *ngSwitchCase="4">
+              <h2>Generate Scenario</h2>
+              <p class="wizardStepIntro">Generate the shared scenario, review its summary, and regenerate it if the result needs adjustment.</p>
+              <div class="studioGroup generatedScenarioSummary" *ngIf="generatedScenario" aria-label="Generated scenario summary">
+                <span class="studioLabel">Generated scenario summary</span><h3>{{ title }}</h3><p>{{ generatedScenario.summary }}</p>
+                <dl>
+                  <div><dt>Assessment</dt><dd>{{ selectedRubric?.name }}: {{ focusTitles.join(', ') }}</dd></div>
+                  <div><dt>Domain</dt><dd>{{ domain }}{{ branch ? ' - ' + branch : '' }}</dd></div>
+                  <div><dt>Scenario factors</dt><dd>{{ selectionValues(selectedFactors, otherFactor).join(', ') || 'None selected' }}</dd></div>
+                  <div><dt>Complexities</dt><dd>{{ selectionValues(selectedComplexities, otherComplexity).join(', ') || 'None selected' }}</dd></div>
+                </dl>
+              </div>
+              <div class="scenarioGenerationCallout">
+                <div><strong>{{ generatedScenario ? 'Scenario generated' : 'Generate the shared scenario' }}</strong>
+                  <p>Use the accepted practice opportunities and workplace details to author the public scenario before configuring character personas.</p></div>
+                <button class="primaryButton" type="button" (click)="generateScenario()" [disabled]="evaluationBusy">
+                  <lucide-icon [img]="icons.Sparkles" [size]="16" /><span>{{ generatingScenario ? 'Generating...' : generatedScenario ? 'Regenerate Scenario' : 'Generate Scenario' }}</span></button>
+              </div>
+              <p class="fieldHelperText" role="status" *ngIf="generatedScenario && !generated">Your selections changed. Regenerate the scenario before continuing.</p>
+              <div class="errorBanner" role="alert" *ngIf="generationError">{{ generationError }}
+                <button *ngIf="hasUnfinishedDecisions" class="secondaryButton" type="button" (click)="removeUnfinishedDecisions()">Remove unfinished opportunities</button>
+              </div>
+            </ng-container>
+
+            <ng-container *ngSwitchCase="5">
+              <div class="stageTabs" role="tablist" aria-label="Scenario characters">
+                <button *ngFor="let stage of stages; let i = index" type="button" role="tab" [id]="'stage-tab-' + i"
+                  [attr.aria-selected]="activeStageIndex === i" aria-controls="stage-persona-panel" [class.active]="activeStageIndex === i"
+                  [class.complete]="personaComplete(stage)" [class.unfinished]="!personaComplete(stage)" (click)="selectStage(i)">
+                  <span>Character {{ i + 1 }}</span><small>{{ personaComplete(stage) ? 'Persona complete' : 'Needs persona' }}</small></button>
+                <button *ngIf="stages.length < 3" class="stageTabAdd" type="button" (click)="addStage()" [disabled]="personaBusy || evaluationBusy" aria-label="Add character">
+                  <lucide-icon [img]="icons.Plus" [size]="18" /><span>Add character</span></button>
+              </div>
+              <div class="studioGroup scenarioSetupSection characterStepCallSetup">
+                <div class="stageSetupHeader"><span class="studioLabel">Role <app-info-note text="Keep the required complainant first. Add up to two optional character calls." /></span>
+                  <button *ngIf="activeStageIndex > 0" class="removeStageButton" type="button" (click)="removeStage(activeStageIndex)" [disabled]="personaBusy || evaluationBusy" [attr.aria-label]="'Remove character ' + (activeStageIndex + 1)">
+                    <lucide-icon [img]="icons.Trash2" [size]="15" /></button></div>
+                <div class="scenarioParticipantGrid">
+                  <div class="scenarioParticipantCard active">
+                    <div class="scenarioParticipantCardHeader"><strong>Character {{ activeStageIndex + 1 }}</strong>
+                      <small *ngIf="activeStageIndex === 0">Required complainant</small></div>
+                    <label class="studioField compactField"><span>Role*</span><span class="selectControl">
+                        <select [(ngModel)]="activeStage.role" [disabled]="(activeStageIndex === 0 && activeStage.role === 'Complainant') || personaBusy || evaluationBusy">
+                          <option value="" disabled>Select a role</option>
+                          <option *ngIf="activeStage.role === 'Other'" value="Other" disabled>{{ activeStage.otherRole || 'Choose a role' }} (saved custom role)</option>
+                          <option *ngFor="let role of roles" [value]="role" [disabled]="roleInUse(role, activeStageIndex) >= 0">{{ role }}{{ roleInUse(role, activeStageIndex) >= 0 ? ' - Call ' + (roleInUse(role, activeStageIndex) + 1) : '' }}</option>
+                        </select><lucide-icon class="selectControlIcon" [img]="icons.ChevronDown" [size]="18" aria-hidden="true" /></span></label>
+                  </div>
+                </div>
+              </div>
+              <p class="fieldHelperText" role="status" *ngIf="!stageRolesComplete">Choose distinct roles for every call, with Complainant first.</p>
+              <div class="personaStepHeading">
+                <div><h2>Character Personas</h2><p class="wizardStepIntro">Choose the role and persona traits for the selected character call.</p></div>
+                <div class="personaGenerateActions"><button class="secondaryButton compactActionButton" type="button" (click)="randomizePersona()" [disabled]="personaBusy || evaluationBusy">
+                    <lucide-icon [img]="icons.Dices" [size]="15" /><span>Randomize</span></button></div>
+              </div>
+              <div class="errorBanner" role="alert" *ngIf="activePersonaError">{{ activePersonaError }}</div>
+              <div class="studioGroup personaConfig stagePersonaBuilder" role="tabpanel" id="stage-persona-panel" [attr.aria-labelledby]="'stage-tab-' + activeStageIndex">
+                <div class="stagePersonaBuilderHeader"><div><span>Character {{ activeStageIndex + 1 }}</span><h3>{{ roleName(activeStage) || 'Choose a role' }}</h3></div>
+                  <strong [class.complete]="personaComplete(activeStage)">{{ personaComplete(activeStage) ? 'Complete' : 'In progress' }}</strong></div>
+                <div class="configuredRoleSummary"><span>Configured role</span><strong>{{ roleName(activeStage) }}</strong><small>Character roles are configured in Characters &amp; Call Order.</small></div>
+                <p class="fieldHelperText">The LLM assigns a synthetic voice presentation automatically when you join. It does not determine the character's sex or gender.</p>
+                <div class="personaControlGrid">
+                  <label class="personaSelect" *ngFor="let field of personaFields"><span>{{ field.label }} <app-info-note [text]="field.info" />
+                      <span class="missingFieldWarning" role="img" *ngIf="!personaValue(activeStage, field.key)" [attr.aria-label]="'Select ' + field.label.toLowerCase() + ' for this character.'">
+                        <lucide-icon [img]="icons.AlertTriangle" [size]="17" aria-hidden="true" /></span></span><span class="selectControl">
+                      <select [(ngModel)]="activeStage.traits[field.key]" [disabled]="activePersonaBusy" [attr.aria-invalid]="!personaValue(activeStage, field.key)">
+                        <option value="" disabled>Select {{ field.label.toLowerCase() }}</option><option *ngFor="let option of field.options">{{ option }}</option>
+                        <option *ngIf="activeStage.traits[field.key] === 'Other'" value="Other" disabled>{{ activeStage.otherTraits[field.key] || 'Choose a preset' }} (saved custom value)</option>
+                      </select><lucide-icon class="selectControlIcon" [img]="icons.ChevronDown" [size]="18" aria-hidden="true" /></span>
+                    </label>
+                </div>
+                <label class="studioField"><span class="studioLabel">Chatbot Behavior Notes <em>(optional)</em> <app-info-note text="Describe how this character should speak or react." /></span>
+                  <textarea [(ngModel)]="activeStage.behaviorNotes" [disabled]="activePersonaBusy" maxlength="4000" [placeholder]="'Optional behavior notes for how this character should speak or react in Call ' + (activeStageIndex + 1)"></textarea>
+                  </label>
+              </div>
+              <section class="studioGroup personaConfig" aria-labelledby="character-appearance-heading">
+                <div class="stageSetupHeader">
+                  <h3 id="character-appearance-heading">Character appearance</h3>
+                  <button class="secondaryButton compactActionButton" type="button" (click)="useDefaultAppearance()"
+                    [disabled]="personaBusy || evaluationBusy || launching">Choose default appearance</button>
+                </div>
+                <p class="fieldHelperText">Choose how this character looks using the available avatar assets. Match any appearance explicitly stated in the scenario. These visual choices do not set identity, personality, or voice.</p>
+                <div class="personaControlGrid">
+                  <label class="personaSelect" *ngFor="let field of appearanceFields"><span>{{ field.label }}</span>
+                    <span class="selectControl">
+                      <select [(ngModel)]="activeAppearance[field.key]" [disabled]="personaBusy || evaluationBusy || launching">
+                        <option [ngValue]="null">Unspecified - use scenario or display default</option>
+                        <option *ngFor="let option of field.options" [ngValue]="option.value">{{ option.label }}</option>
+                      </select><lucide-icon class="selectControlIcon" [img]="icons.ChevronDown" [size]="18" aria-hidden="true" />
+                    </span>
+                  </label>
+                </div>
+                <p class="fieldHelperText">Unspecified traits keep the default-visuals notice in the call. Selecting all four removes that notice. Rank insignia comes from the scenario when supported; Navy insignia is not available in the current Unity assets.</p>
+              </section>
+            </ng-container>
+
+            <ng-container *ngSwitchCase="6">
+              <div class="errorBanner" role="alert" *ngIf="launchError">{{ launchError }}</div>
+              <div class="errorBanner" role="alert" *ngIf="exportError">{{ exportError }}</div>
+              <article class="reviewPaper" aria-label="Scenario review packet">
+                <header class="reviewPaperTitleBlock"><h2>{{ reviewTitle }}</h2>
+                  <div class="reviewTitleActions">
+                    <button class="secondaryButton" type="button" (click)="openSaveDialog()" [disabled]="evaluationBusy || launching || !generatedScenario"><lucide-icon [img]="icons.Save" [size]="16" /><span>Save edited scenario</span></button>
+                    <button class="primaryButton" type="button" (click)="openCallLobby()" [disabled]="!launchReady"><span>Approve &amp; Continue</span><lucide-icon [img]="icons.ArrowRight" [size]="16" /></button>
+                  </div>
+                </header>
+                <p class="fieldHelperText" role="status" *ngIf="savedCopySignature">{{ copySaved ? 'Scenario saved in this browser.' : 'Changes since your last local save.' }}</p>
+                <div class="reviewPaperColumns">
+                  <aside class="reviewPaperSidebar">
+                    <section class="reviewDocumentSection" role="button" tabindex="0" (click)="editStep(1)" (keydown.enter)="editStep(1)" (keydown.space)="$event.preventDefault(); editStep(1)">
+                      <div class="reviewDocumentSectionHeading"><span>Assessment</span><span class="reviewEditCue"><lucide-icon [img]="icons.Pencil" [size]="13" />Edit</span></div>
+                      <h3>{{ selectedRubric?.name }}</h3><ul><li *ngFor="let behavior of selectedBehaviorTitles">{{ behavior }}</li></ul>
+                    </section>
+                    <section class="reviewDocumentSection" role="button" tabindex="0" (click)="editStep(3)" (keydown.enter)="editStep(3)" (keydown.space)="$event.preventDefault(); editStep(3)">
+                      <div class="reviewDocumentSectionHeading"><span>Scenario details</span><span class="reviewEditCue"><lucide-icon [img]="icons.Pencil" [size]="13" />Edit</span></div>
+                      <dl class="reviewSidebarFacts">
+                        <div><dt>Domain</dt><dd>{{ domain }}{{ branch ? ' - ' + branch : '' }}</dd></div>
+                        <div><dt>Factors</dt><dd>{{ selectionValues(selectedFactors, otherFactor).join(', ') || 'None' }}</dd></div>
+                        <div><dt>Complexities</dt><dd>{{ selectionValues(selectedComplexities, otherComplexity).join(', ') || 'None' }}</dd></div>
+                        <div *ngIf="otherDetails"><dt>Other details</dt><dd>{{ otherDetails }}</dd></div>
+                      </dl>
+                    </section>
+                    <section class="reviewDocumentSection" *ngIf="usesTemplate" role="button" tabindex="0" (click)="editStep(0)" (keydown.enter)="editStep(0)" (keydown.space)="$event.preventDefault(); editStep(0)">
+                      <div class="reviewDocumentSectionHeading"><span>Source</span><span class="reviewEditCue"><lucide-icon [img]="icons.Pencil" [size]="13" />Edit</span></div>
+                      <h3>{{ source?.title }}</h3><p>{{ source?.reference }}</p>
+                    </section>
+                  </aside>
+                  <div class="reviewPaperMain">
+                    <section class="reviewDocumentSection narrative" role="button" tabindex="0" (click)="editStep(4)" (keydown.enter)="editStep(4)" (keydown.space)="$event.preventDefault(); editStep(4)">
+                      <div class="reviewDocumentSectionHeading"><span>Scenario summary</span><span class="reviewEditCue"><lucide-icon [img]="icons.Pencil" [size]="13" />Edit</span></div>
+                      <p>{{ generatedScenario?.summary || 'Generate the scenario to review its summary.' }}</p>
+                    </section>
+                    <section class="reviewDocumentSection calls" role="button" tabindex="0" (click)="editStep(5)" (keydown.enter)="editStep(5)" (keydown.space)="$event.preventDefault(); editStep(5)">
+                      <div class="reviewDocumentSectionHeading"><span>Character calls</span><span class="reviewEditCue"><lucide-icon [img]="icons.Pencil" [size]="13" />Edit</span></div>
+                      <ol><li *ngFor="let stage of stages; let i = index"><strong>{{ (i + 1).toString().padStart(2, '0') }}</strong><div>
+                        <h3>{{ roleName(stage) }}</h3><small>Call {{ i + 1 }} of {{ stages.length }} · Character name assigned during preparation</small>
+                        <dl class="reviewCharacterFacts">
+                          <div *ngFor="let field of personaFields"><dt>{{ field.label }}</dt><dd>{{ personaValue(stage, field.key) || 'Not selected' }}</dd></div>
+                          <div><dt>Behavior notes</dt><dd>{{ stage.behaviorNotes || 'No additional notes' }}</dd></div>
+                          <div *ngIf="stage.personaNotes"><dt>Persona notes</dt><dd>{{ stage.personaNotes }}</dd></div>
+                          <div><dt>Avatar appearance</dt><dd>{{ appearanceSummary(stage) }}</dd></div>
+                        </dl>
+                      </div></li></ol>
+                    </section>
+                    <section class="reviewDocumentSection" role="button" tabindex="0" (click)="editStep(2)" (keydown.enter)="editStep(2)" (keydown.space)="$event.preventDefault(); editStep(2)">
+                      <div class="reviewDocumentSectionHeading"><span>Practice opportunities</span><span class="reviewEditCue"><lucide-icon [img]="icons.Pencil" [size]="13" />Edit</span></div>
+                      <dl class="reviewSidebarFacts"><div *ngFor="let point of decisionPoints"><dt>{{ point.cue }}</dt><dd>{{ point.learnerBehavior }} — {{ point.consequence }}</dd></div></dl>
+                    </section>
+                  </div>
+                </div>
+              </article>
+              <div class="wizardActions reviewActions">
+                <button class="secondaryButton" type="button" (click)="navigate(-1)" [disabled]="launching"><lucide-icon [img]="icons.ChevronLeft" [size]="16" /><span>Back</span></button>
+                <button class="secondaryButton" type="button" (click)="exportScenario()" [disabled]="evaluationBusy || launching || !generatedScenario"><lucide-icon [img]="icons.Download" [size]="16" /><span>Download packet</span></button>
+              </div>
+              <dialog #saveDialog class="reviewSaveModal" aria-labelledby="review-save-title">
+                <div class="reviewSaveModalHeader"><h2 id="review-save-title">Name your scenario</h2><button class="secondaryButton" type="button" aria-label="Close save dialog" (click)="saveDialog.close()"><lucide-icon [img]="icons.X" [size]="20" /></button></div>
+                <p>Save a named draft in this browser. You can also continue without saving. The original library scenario stays unchanged.</p>
+                <label class="studioField"><span>Scenario name</span><input [(ngModel)]="saveName" (keydown.enter)="$event.preventDefault(); confirmSave()" autofocus [attr.aria-invalid]="!saveNameValid" /></label>
+                <p *ngIf="!saveNameValid">Enter a scenario name that is different from the original.</p>
+                <div class="errorBanner" role="alert" *ngIf="draftError">{{ draftError }}</div>
+                <div class="reviewSaveModalActions"><button class="secondaryButton" type="button" (click)="saveDialog.close()">Cancel</button><button class="primaryButton" type="button" (click)="confirmSave()" [disabled]="!saveNameValid"><lucide-icon [img]="icons.Save" [size]="16" /><span>Save scenario</span></button></div>
+              </dialog>
+            </ng-container>
+          </div>
+          <footer class="wizardFooter" *ngIf="step < 6">
+            <button class="secondaryButton" type="button" (click)="navigate(-1)" [disabled]="step === firstStep || launching"><lucide-icon [img]="icons.ChevronLeft" [size]="16" /><span>Back</span></button>
+            <button *ngIf="step < 6" class="primaryButton" type="button" (click)="navigate(1)" [disabled]="!canAdvance"><span>Continue to {{ steps[step - firstStep + 1].label }}</span><lucide-icon [img]="icons.ChevronRight" [size]="16" /></button>
+          </footer>
+        </div>
+      </section>
+
+      <aside *ngIf="step !== 6" class="livePreviewPanel" aria-label="Live scenario preview">
+        <header class="livePreviewHeader"><div><span class="livePreviewEyebrow"><lucide-icon [img]="icons.Layers3" [size]="14" />Scenario Preview</span><h2>{{ title }}</h2></div>
+          <span class="livePreviewState" [class.generated]="generated && !usesTemplate" [class.copy]="usesTemplate">{{ usesTemplate ? (copySaved ? 'Saved copy' : 'Unsaved copy') : generated ? 'Generated' : 'Draft' }}
+            <app-info-note *ngIf="usesTemplate && !copySaved" [text]="'Changes create a new copy. The original ' + (source?.title || 'library scenario') + ' stays unchanged. Naming and saving your copy in Review is optional.'" />
+          </span></header>
+        <div class="livePreviewBody" #previewBody>
+          <div class="livePreviewSharedContent">
+            <section *ngIf="visitedSteps.has(0)" class="livePreviewBlock navigable" data-preview="source" [class.active]="step === 0" [class.complete]="methodComplete"
+              role="button" tabindex="0" (click)="editStep(0)" (keydown.enter)="editStep(0)" (keydown.space)="$event.preventDefault(); editStep(0)">
+              <div class="livePreviewBlockHeader"><span>Source</span><span class="livePreviewBlockStatus" [attr.aria-label]="methodComplete ? 'Selection added' : 'Not yet completed'"><lucide-icon *ngIf="methodComplete; else sourcePending" [img]="icons.Check" [size]="12" /><ng-template #sourcePending>&mdash;</ng-template></span></div>
+              <strong>{{ source?.title || 'No source selected yet' }}</strong><p>{{ source?.text || 'Select a curriculum scenario.' }}</p>
+            </section>
+            <section *ngIf="visitedSteps.has(1)" class="livePreviewBlock navigable" data-preview="kpa-focus" [class.active]="step === 1" [class.complete]="kpaComplete"
+              role="button" tabindex="0" (click)="editStep(1)" (keydown.enter)="editStep(1)" (keydown.space)="$event.preventDefault(); editStep(1)">
+              <div class="livePreviewBlockHeader"><span>Assessment</span><span class="livePreviewBlockStatus" [attr.aria-label]="kpaComplete ? 'Selection added' : 'Not yet completed'"><lucide-icon *ngIf="kpaComplete; else assessmentPending" [img]="icons.Check" [size]="12" /><ng-template #assessmentPending>&mdash;</ng-template></span></div>
+              <h4 class="livePreviewSectionTitle">{{ selectedRubric?.name || 'Select a rubric' }}</h4>
+              <p class="livePreviewCommaList" [class.livePreviewEmpty]="!focusTitles.length"><strong>Focus areas:</strong> {{ focusTitles.join(', ') || 'None selected yet' }}</p>
+              <p class="livePreviewCommaList" [class.livePreviewEmpty]="!selectedBehaviorTitles.length"><strong>Behaviors:</strong> {{ selectedBehaviorTitles.join(', ') || 'None selected yet' }}</p>
+            </section>
+            <section *ngIf="visitedSteps.has(2)" class="livePreviewBlock navigable" data-preview="decision-map" [class.active]="step === 2" [class.complete]="decisionMapReady"
+              role="button" tabindex="0" (click)="editStep(2)" (keydown.enter)="editStep(2)" (keydown.space)="$event.preventDefault(); editStep(2)">
+              <div class="livePreviewBlockHeader"><span>Practice Opportunities</span><span class="livePreviewBlockStatus" [attr.aria-label]="decisionMapReady ? 'Selection added' : 'Not yet completed'"><lucide-icon *ngIf="decisionMapReady; else decisionPending" [img]="icons.Check" [size]="12" /><ng-template #decisionPending>&mdash;</ng-template></span></div>
+              <ol class="livePreviewDecisionList"><li *ngFor="let point of decisionPoints"><strong>{{ point.cue }}</strong><span>{{ point.learnerBehavior }}</span></li></ol>
+              <p class="livePreviewEmpty" *ngIf="!decisionPoints.length">Generate the practice opportunities that guide workplace and scenario generation.</p>
+            </section>
+            <section *ngIf="visitedSteps.has(3)" class="livePreviewBlock navigable" data-preview="details" [class.active]="step === 3" [class.complete]="detailsComplete"
+              role="button" tabindex="0" (click)="editStep(3)" (keydown.enter)="editStep(3)" (keydown.space)="$event.preventDefault(); editStep(3)">
+              <div class="livePreviewBlockHeader"><span>Scenario Builder</span><span class="livePreviewBlockStatus" [attr.aria-label]="detailsComplete ? 'Selection added' : 'Not yet completed'"><lucide-icon *ngIf="detailsComplete; else builderPending" [img]="icons.Check" [size]="12" /><ng-template #builderPending>&mdash;</ng-template></span></div>
+              <p *ngIf="usesTemplate; else characteristics">Details are inherited from the selected curriculum scenario.</p>
+              <ng-template #characteristics>
+                <div class="livePreviewTags" *ngIf="selectedFactors.length; else noFactors"><span *ngFor="let value of selectionValues(selectedFactors, otherFactor)">{{ value }}</span></div>
+                <ng-template #noFactors><p class="livePreviewEmpty">No scenario factors selected.</p></ng-template>
+                <div class="livePreviewTags" *ngIf="selectedComplexities.length; else noComplexities"><span *ngFor="let value of selectionValues(selectedComplexities, otherComplexity)">{{ value }}</span></div>
+                <ng-template #noComplexities><p class="livePreviewEmpty">No additional complexities selected.</p></ng-template>
+              </ng-template>
+              <p class="livePreviewLabeledItem" *ngIf="domain"><strong>Domain:</strong> {{ domain }}{{ branch ? ' - ' + branch : '' }}</p>
+              <p class="livePreviewNote" *ngIf="otherDetails">{{ otherDetails }}</p>
+            </section>
+            <section *ngIf="visitedSteps.has(4)" class="livePreviewBlock navigable" data-preview="evaluation" [class.active]="step === 4" [class.complete]="generated"
+              role="button" tabindex="0" (click)="editStep(4)" (keydown.enter)="editStep(4)" (keydown.space)="$event.preventDefault(); editStep(4)">
+              <div class="livePreviewBlockHeader"><span>Generate Scenario</span><span class="livePreviewBlockStatus" [attr.aria-label]="generated ? 'Selection added' : 'Not yet completed'"><lucide-icon *ngIf="generated; else evaluationPending" [img]="icons.Check" [size]="12" /><ng-template #evaluationPending>&mdash;</ng-template></span></div>
+              <strong *ngIf="generatedScenario">{{ title }}</strong><p>{{ generatedScenario?.summary || 'Generate the shared scenario before continuing to Characters.' }}</p>
+            </section>
+            <section *ngIf="visitedSteps.has(6)" class="livePreviewBlock navigable" data-preview="review" [class.active]="step === 6" [class.complete]="launchReady"
+              role="button" tabindex="0" (click)="editStep(6)" (keydown.enter)="editStep(6)" (keydown.space)="$event.preventDefault(); editStep(6)">
+              <div class="livePreviewBlockHeader"><span>Review</span><span class="livePreviewBlockStatus" [attr.aria-label]="generated ? 'Selection added' : 'Not yet completed'"><lucide-icon *ngIf="generated; else reviewPending" [img]="icons.Check" [size]="12" /><ng-template #reviewPending>&mdash;</ng-template></span></div>
+              <p [class.livePreviewEmpty]="!generatedScenario">{{ summary }}</p>
+              <p class="livePreviewNote" *ngIf="generated">{{ roleName(activeStage) }} / {{ personaValues(activeStage).join(' / ') }}</p>
+            </section>
+          </div>
+          <section *ngIf="visitedSteps.has(5)" class="livePreviewChatbotSection" [class.active]="step === 5" data-preview="persona" aria-label="Characters">
+            <div class="stageTabs stageTabsPreview" role="tablist" aria-label="Preview scenario characters">
+              <button *ngFor="let stage of stages; let i = index" type="button" role="tab" [class.active]="activeStageIndex === i" [class.complete]="personaComplete(stage)"
+                [class.unfinished]="!personaComplete(stage)" [attr.aria-selected]="activeStageIndex === i" (click)="selectStage(i)"><span>Character {{ i + 1 }}</span></button>
+            </div>
+            <section class="livePreviewBlock navigable" [class.active]="step === 5" [class.complete]="personaComplete(activeStage)" role="button" tabindex="0"
+              (click)="editStep(5)" (keydown.enter)="editStep(5)" (keydown.space)="$event.preventDefault(); editStep(5)">
+              <div class="livePreviewBlockHeader"><span>Characters</span><span class="livePreviewBlockStatus" [attr.aria-label]="personaComplete(activeStage) ? 'Selection added' : 'Not yet completed'"><lucide-icon *ngIf="personaComplete(activeStage); else characterPending" [img]="icons.Check" [size]="12" /><ng-template #characterPending>&mdash;</ng-template></span></div>
+              <strong>{{ roleName(activeStage) || 'Choose a role for Character ' + (activeStageIndex + 1) }}</strong>
+              <div class="livePreviewTags" *ngIf="personaValues(activeStage).length; else noPersona"><span *ngFor="let value of personaValues(activeStage)">{{ value }}</span></div>
+              <ng-template #noPersona><p class="livePreviewEmpty">Character {{ activeStageIndex + 1 }} persona selections will appear here.</p></ng-template>
+              <p class="livePreviewNote" *ngIf="activeStage.behaviorNotes">{{ activeStage.behaviorNotes }}</p>
+              <p class="livePreviewNote" *ngIf="activeStage.personaNotes">{{ activeStage.personaNotes }}</p>
+              <p class="livePreviewNote">{{ appearanceSummary(activeStage) }}</p>
+            </section>
+          </section>
+          <div class="livePreviewScrollTail" aria-hidden="true"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</ng-template>
