@@ -72,8 +72,8 @@
                    [class.recording]="listening && !speechToText.stopping" role="status">
                     <lucide-icon [img]="icons.Mic" [size]="16" aria-hidden="true"></lucide-icon>
                     <span>
-                        <strong>{{ speechToText.stopping ? 'Finishing transcription' : startingListening ? 'Starting microphone' : 'Microphone recording' }}</strong>
-                        <span>{{ speechToText.stopping ? 'Please wait before reviewing and sending.' : startingListening ? 'Allow access if prompted. Select the microphone again to cancel.' : 'Stop to review, or edit the transcript to stop recording.' }}</span>
+                        <strong>{{ speechToText.stopping ? 'Finishing transcription' : startingListening ? 'Starting microphone' : speechToText.simulated ? 'Simulating dictation' : 'Microphone recording' }}</strong>
+                        <span>{{ speechToText.stopping ? 'Please wait before reviewing and sending.' : startingListening ? 'Allow access if prompted. Select the microphone again to cancel.' : speechToText.simulated ? 'A sample question will appear. Your microphone is off.' : 'Stop to review, or edit the transcript to stop recording.' }}</span>
                     </span>
                 </p>
                 <p *ngIf="voiceError" class="runtimeVoiceError" role="alert">{{ voiceError }}</p>

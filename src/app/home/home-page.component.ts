@@ -49,6 +49,9 @@ export class HomePageComponent implements OnInit {
     return this.authService.authorization?.displayName || this.user.role;
   }
 
+  get sampleReviewAvailable(): boolean { return Boolean(this.authService.currentUser?.['previewStats']); }
+  openSampleReview(): void { void this.router.navigateByUrl('/review/sample'); }
+
   get isAdmin(): boolean {
     return this.authService.authorization?.role === 'admin';
   }
@@ -74,11 +77,12 @@ export class HomePageComponent implements OnInit {
   }
 
   get stats(): Array<{ value: string; label: string }> {
+    const sample = this.authService.currentUser?.['previewStats'];
     return [
       { value: String(this.createdScenarios.length), label: 'Scenarios Created' },
-      { value: 'WIP', label: 'Chats Completed' },
-      { value: 'WIP', label: 'Avg. Session Length' },
-      { value: 'WIP', label: 'Sessions This Week' },
+      { value: sample?.['completed'] ?? 'WIP', label: 'Chats Completed' },
+      { value: sample?.['duration'] ?? 'WIP', label: 'Avg. Session Length' },
+      { value: sample?.['weekly'] ?? 'WIP', label: 'Sessions This Week' },
     ];
   }
 

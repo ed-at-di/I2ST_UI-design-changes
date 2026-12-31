@@ -1,15 +1,9 @@
-# I2ST Angular design preview
+# I2ST design preview
 
-[Open the sample dashboard](https://ed-at-di.github.io/I2ST_UI-design-changes/#/home)
+[Open the sample After Action Review](https://ed-at-di.github.io/I2ST_UI-design-changes/#/review/sample)
 
-Work in progress for design feedback. Publishing a change here does not approve it for implementation.
+This work in progress uses fictional dialogue and illustrative scores. Select a bar to explore a KPA, choose a behavior to see feedback, or follow a timeline entry to the transcript. The dashboard also has a **View sample AAR** button.
 
-Run `npm ci` and `npm run dev` for the local preview on http://localhost:4210.
-The preview uses a fictional instructor and three sample calls. Edit
-`scripts/design-data.js` to change the examples. Use fictional information only.
-Speech, AI generation, persistent saves and scoring are unavailable.
+Use fictional information only. Practice sessions stay in the current browser tab. The microphone is simulated.
 
-Push to main to publish the demo through GitHub Actions. The Pages build uses
-`npm run build:demo` and serves the static dist folder. The sample data script
-handles API calls in the browser. The original connected build commands
-(`npm start` and `npm run build`) are separate and require backend services.
+Run `npm ci` and `npm run dev` for the local mock app. Run `npm test` to check the app and `npm run build:demo` for the GitHub Pages build.

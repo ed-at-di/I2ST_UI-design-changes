@@ -4,6 +4,7 @@ import { AzureSpeechService } from './azure-speech.service';
 
 @Injectable({ providedIn: 'root' })
 export class SpeechToTextService {
+  readonly simulated = false;
   readonly supported = typeof navigator !== 'undefined' && Boolean(navigator.mediaDevices?.getUserMedia);
   listening = false;
   starting = false;

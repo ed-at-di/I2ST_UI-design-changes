@@ -102,12 +102,12 @@
 
 .homeSignOutSection {
   padding: 0.75rem 1.25rem;
-  border-top: 0.0625rem solid var(--color-border);
+
 }
 
 .homeVersionSection {
   padding: 0.5rem 1.75rem 0.875rem;
-  border-top: 0.0625rem solid var(--color-border);
+
   color: var(--color-text-muted);
   font-size: 0.75rem;
   line-height: 1.2;
@@ -139,7 +139,7 @@
   display: grid;
   align-content: center;
   gap: 0.125rem;
-  border-top: 0.0625rem solid var(--color-border);
+
   text-align: left;
 }
 
@@ -408,7 +408,7 @@
 }
 
 .assignedCallGroupHeading {
-  border-bottom: 0.0625rem solid var(--color-home-call-divider);
+
   background: var(--color-home-call-heading-bg);
 }
 
@@ -532,18 +532,12 @@
 
   .homeStatTile {
     padding: 0.75rem 0.25rem;
-    border-top: 0;
-    border-right: 0.0625rem solid var(--color-border);
+
+
     text-align: center;
   }
 
-  .homeStatTile:nth-child(even) {
-    border-right: 0;
-  }
 
-  .homeStatTile:nth-child(-n + 2) {
-    border-bottom: 0.0625rem solid var(--color-border);
-  }
 }
 
 @media (max-width: 35rem) {

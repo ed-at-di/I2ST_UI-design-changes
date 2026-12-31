@@ -154,7 +154,11 @@ export class RuntimeChatScreenComponent implements AfterViewChecked, OnChanges, 
         this.removeUnityKeyboardBoundary = protectHtmlTextControlsFromUnityKeyboardCapture(document, event => {
             if (event.target === this.composerInput?.nativeElement) this.onComposerKeydown(event);
         });
-        this.unityStatus = 'Text-only design preview';
+        if (document.documentElement?.dataset?.['designPreview']) {
+            this.unityStatus = 'Text-only design preview';
+        } else {
+            void this.loadUnity();
+        }
     }
 
     get avatarName(): string {

@@ -34,7 +34,7 @@ input:disabled { background: var(--color-surface-disabled); }
 .checkRow, .otherToggle { min-height: 1.375rem; display: inline-flex; align-items: center; gap: 0.5625rem; margin: 0; color: var(--color-text-secondary); font-size: 0.90625rem; font-weight: 700; }
 .checkRow input[type="checkbox"], input[type="radio"] { width: 1.125rem; height: 1.125rem; flex: none; margin: 0; accent-color: var(--color-primary-strong); }
 .kpaParentRow { padding: 0; font-weight: 800; }
-.kpaBehaviorList { margin: 0; padding: 0.75rem 1rem 0.875rem 3.3125rem; display: grid; gap: 0.875rem; border-top: 0.0625rem solid var(--color-border); }
+.kpaBehaviorList { margin: 0; padding: 0.75rem 1rem 0.875rem 3.3125rem; display: grid; gap: 0.875rem; }
 .assessmentBrowseSearch { position: relative; display: block; margin: 0.5rem 0 0.75rem; }
 .assessmentBrowseSearch > lucide-icon { position: absolute; top: 50%; left: 0.8125rem; transform: translateY(-50%); color: var(--color-text-muted); }
 .assessmentBrowseSearch input { width: 100%; min-height: 2.75rem; padding: 0 0.875rem 0 2.5rem; border: 0.0625rem solid var(--color-border-input); border-radius: 0.5rem; background: var(--color-surface); color: var(--color-text-body); font: inherit; }
@@ -98,7 +98,7 @@ input:disabled { background: var(--color-surface-disabled); }
 .sourceCopyNotice { margin: 0.75rem 0; padding: 0.875rem 1rem; border: 0.0625rem solid var(--color-builder-copy-border); border-radius: 0.625rem; background: var(--color-builder-copy-bg); color: var(--color-builder-copy-text); font-size: 0.8125rem; line-height: 1.55; }
 .templateSourceSummary p { color: var(--color-text-secondary); font-size: 0.9375rem; line-height: 1.6; }
 .stagePersonaBuilder { border-radius: 0.875rem; }
-.stagePersonaBuilderHeader { padding-bottom: 0.875rem; display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; border-bottom: 0.0625rem solid var(--color-border); }
+.stagePersonaBuilderHeader { padding-bottom: 0.875rem; display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
 .stagePersonaBuilderHeader span, .configuredRoleSummary > span { color: var(--color-text-muted); font-size: 0.6875rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
 .stagePersonaBuilderHeader h3 { margin: 0.1875rem 0 0; color: var(--color-runtime-dark); font-size: 1.1875rem; }
 .stagePersonaBuilderHeader > strong { padding: 0.375rem 0.5625rem; border: 0.0625rem solid var(--color-border-input); border-radius: 6rem; background: var(--color-surface); color: var(--color-text-muted); font-size: 0.71875rem; }
@@ -127,14 +127,14 @@ input:disabled { background: var(--color-surface-disabled); }
 .reviewMode .wizardWorkspace { grid-template-columns: minmax(0, 1fr); max-width: 90rem; margin-inline: auto; }
 .reviewMode .wizardCard { border: 0; background: transparent; overflow: visible; }
 .reviewStepBody { padding: 0 0 0.625rem; gap: 1.125rem; }
-.reviewPaperTitleBlock { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding-bottom: 1.25rem; border-bottom: 0.0625rem solid var(--color-border); }
+.reviewPaperTitleBlock { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; padding-bottom: 1.25rem; }
 .reviewPaperTitleBlock h2 { font-size: clamp(1.5625rem, 3vw, 1.875rem); overflow-wrap: anywhere; }
 .reviewTitleActions { display: flex; flex: none; align-items: center; gap: 0.625rem; }
 .reviewPaperColumns { display: grid; grid-template-columns: minmax(15rem, 0.82fr) minmax(0, 1.6fr); align-items: start; gap: 1rem; padding-top: 1.25rem; }
 .reviewPaperSidebar, .reviewPaperMain { min-width: 0; display: grid; gap: 1rem; }
 .reviewDocumentSection { min-width: 0; padding: 1.125rem; border: 0.0625rem solid var(--color-builder-border); border-radius: 0.75rem; background: var(--color-surface); cursor: pointer; overflow-wrap: anywhere; }
 .reviewDocumentSection:hover, .reviewDocumentSection:focus-visible { background: var(--color-primary-tint); border-color: var(--color-primary-border); outline: 0.125rem solid var(--color-focus-ring); }
-.reviewDocumentSectionHeading { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding-bottom: 0.5rem; border-bottom: 0.0625rem solid var(--color-border-light); color: var(--color-text-secondary); font-size: 0.6875rem; text-transform: uppercase; }
+.reviewDocumentSectionHeading { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding-bottom: 0.5rem; color: var(--color-text-secondary); font-size: 0.6875rem; text-transform: uppercase; }
 .reviewEditCue { display: inline-flex; align-items: center; gap: 0.25rem; color: var(--color-primary-text); }
 .reviewDocumentSection h3 { margin: 0.875rem 0 0.5625rem; color: var(--color-text-strong); font-size: 0.9375rem; }
 .reviewDocumentSection p, .reviewDocumentSection ul { color: var(--color-text-secondary); font-size: 0.875rem; line-height: 1.7; }
@@ -155,9 +155,9 @@ input:disabled { background: var(--color-surface-disabled); }
 .reviewSaveModal p { color: var(--color-text-muted); font-size: 0.8125rem; line-height: 1.5; }
 .livePreviewState { display: inline-flex; align-items: center; gap: 0.25rem; }
 .errorBanner { padding: 0.75rem; background: var(--color-danger-bg); color: var(--color-danger); }
-.wizardFooter { margin-top: 0.75rem; padding: 1.25rem 2rem; display: flex; align-items: center; justify-content: space-between; gap: 0.875rem; border-top: 0.0625rem solid var(--color-border-light); }
+.wizardFooter { margin-top: 0.75rem; padding: 1.25rem 2rem; display: flex; align-items: center; justify-content: space-between; gap: 0.875rem; }
 .livePreviewPanel { position: sticky; top: 5.625rem; height: calc(100vh - 5.875rem); display: grid; grid-template-rows: auto minmax(0, 1fr); border: 0.0625rem solid var(--color-builder-preview-border); border-radius: 0.875rem; background: var(--color-surface); overflow: hidden; }
-.livePreviewHeader { padding: 1.25rem 1.25rem 1.125rem; display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; border-bottom: 0.0625rem solid var(--color-builder-border); }
+.livePreviewHeader { padding: 1.25rem 1.25rem 1.125rem; display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
 .livePreviewHeader h2 { margin: 0.5rem 0 0; font-size: 1.25rem; line-height: 1.25; overflow-wrap: anywhere; }
 .livePreviewEyebrow { display: inline-flex; align-items: center; gap: 0.4375rem; color: var(--color-primary); font-size: 0.75rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
 .livePreviewState { flex: none; padding: 0.375rem 0.5625rem; border: 0.0625rem solid var(--color-primary-tint-border); border-radius: 6rem; background: var(--color-surface-gradient-2); color: var(--color-primary-text); font-size: 0.6875rem; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; }
@@ -184,8 +184,8 @@ input:disabled { background: var(--color-surface-disabled); }
 .livePreviewTags { display: flex; flex-wrap: wrap; gap: 0.375rem; }
 .livePreviewTags span { padding: 0.3125rem 0.5rem; border: 0.0625rem solid var(--color-border-subtle); border-radius: 6rem; background: var(--color-builder-panel); color: var(--color-text-secondary); font-size: 0.71875rem; font-weight: 800; }
 .livePreviewBlock .livePreviewEmpty { color: var(--color-text-faint); font-style: italic; font-weight: 600; }
-.livePreviewBlock .livePreviewNote { padding-top: 0.5rem; border-top: 0.0625rem solid var(--color-border-lighter); }
-.livePreviewChatbotSection { margin-top: 0.25rem; padding-top: 1.125rem; border-top: 0.125rem solid var(--color-builder-preview-border); }
+.livePreviewBlock .livePreviewNote { padding-top: 0.5rem; }
+.livePreviewChatbotSection { margin-top: 0.25rem; padding-top: 1.125rem; }
 .stageTabsPreview { margin-bottom: 0; padding: 0.625rem; border: 0.0625rem solid var(--color-builder-border); border-radius: 0.5rem; background: var(--color-surface-muted); }
 .stageTabsPreview button { min-height: 2.75rem; padding: 0.5625rem 0.625rem; }
 .stageTabsPreview button span { font-size: 0.75rem; }

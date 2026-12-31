@@ -15,6 +15,9 @@
           <span class="homeStatLabel">{{ stat.label }}</span>
         </div>
       </div>
+      <button *ngIf="sampleReviewAvailable" class="homeSignOutButton" type="button" (click)="openSampleReview()">
+        <lucide-icon [img]="icons.Library" [size]="16"></lucide-icon>View sample AAR
+      </button>
       <div class="homeSignOutSection">
         <button class="homeSignOutButton" type="button" (click)="onLogout()">
           <lucide-icon [img]="icons.LogOut" [size]="16"></lucide-icon>

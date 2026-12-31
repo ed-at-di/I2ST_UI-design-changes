@@ -15,12 +15,20 @@ import { PolicyReviewService } from '../core/review/policy-review.service';
 })
 export class ReviewPageComponent implements OnInit {
   readonly icons = { ArrowLeft, BookOpenCheck, ChevronDown, ChevronRight, Download, MessageSquareText, ShieldAlert, TrendingDown, TrendingUp };
+  chartArea = '';
+  rankOrder = 'asc';
+  timelineArea = '';
+  timelineBehavior = '';
+  includeUnrated = false;
+  readonly palette = ['#147f96', '#7959ab', '#cb6a27', '#32805b', '#4769b0'];
+  events: { row: AnyRecord; links: { area: AnyRecord; behavior: AnyRecord }[] }[] = [];
   loading = true;
   error = '';
   envelope: AnyRecord = {};
   activeTab: 'assessment' | 'policy' | 'limits' = 'policy';
   highlightedRowId = '';
   selectedCallId: string | null = null;
+  expanded = new Set<string>();
   selectedKpaId: string | null = null;
   selectedBehaviorId: string | null = null;
   selectedExcerpt: AnyRecord | null = null;
@@ -43,6 +51,17 @@ export class ReviewPageComponent implements OnInit {
     try {
       this.envelope = await this.reviews.get(reportId);
       if (this.assessmentComplete || this.assessmentKpas.length) this.activeTab = 'assessment';
+      this.events = this.transcript.map(row => ({
+        row, links: this.assessmentKpas.flatMap(area => (area['behaviors'] || [])
+          .filter((behavior: AnyRecord) => this.matchesBehaviorEvidence(behavior, row))
+          .map((behavior: AnyRecord) => ({ area, behavior })))
+      }));
+      const first = this.assessmentKpas.find(k => k['behaviors']?.length);
+      if (first) {
+        this.selectKpa(String(first['id']));
+        this.selectedBehaviorId = String(first['behaviors'][0]['id']);
+        this.checkEvidence();
+      }
     } catch (err) {
       this.error = (err as Error).message;
     } finally {
@@ -117,6 +136,93 @@ export class ReviewPageComponent implements OnInit {
       .map((behavior: AnyRecord) => ({ kpaId: String(kpa['id']), behavior }))) : [];
   }
 
+  get overall(): AnyRecord { return this.assessment['overall'] || {}; }
+  get scale(): number {
+    return this.overall['maximum'] || this.assessment['rubric']?.['rating_scale']
+      || this.assessmentKpas.find(k => k['maximum'])?.['maximum'] || 0;
+  }
+  get ticks(): number[] {
+    const steps = Number.isInteger(this.scale) && this.scale <= 10 ? this.scale : 5;
+    return steps > 0 ? Array.from({length: steps + 1}, (_, i) => +(this.scale * (steps-i) / steps).toFixed(2)) : [];
+  }
+  areaColor(area: AnyRecord): string {
+    return area['color'] || this.palette[this.assessmentKpas.indexOf(area) % this.palette.length];
+  }
+  get plottedArea(): AnyRecord | undefined {
+    return this.assessmentKpas.find(k => String(k['id']) === this.chartArea);
+  }
+  get bars(): AnyRecord[] {
+    return this.plottedArea ? this.plottedArea['behaviors'] || [] : this.assessmentKpas;
+  }
+  behaviorKey(_index: number, entry: {behavior: AnyRecord}): AnyRecord { return entry.behavior; }
+  get leaders() {
+    const direction = this.rankOrder === 'asc' ? 1 : -1;
+    return this.assessmentKpas.flatMap(area => ((area['behaviors'] || []) as AnyRecord[])
+      .filter(b => this.hasBehaviorScore(b)).map(behavior => ({area,behavior})))
+      .sort((a,b) => direction * (a.behavior['score'] - b.behavior['score'])
+        || String(a.behavior['id']).localeCompare(String(b.behavior['id']), 'en', {numeric:true}))
+      .slice(0,3);
+  }
+  chooseBar(bar: AnyRecord): void {
+    if (this.plottedArea) this.showLinkedBehavior(this.chartArea, bar);
+    else {
+      this.chartArea = String(bar['id']);
+      this.selectKpa(this.chartArea);
+      this.activeTab = 'assessment';
+    }
+  }
+  get timelineOptions(): AnyRecord[] {
+    return this.assessmentKpas.find(k => String(k['id']) === this.timelineArea)?.['behaviors'] || [];
+  }
+  eventKey(_index: number, event: {row: AnyRecord}): AnyRecord { return event.row; }
+
+  get timeline() {
+    return this.events.map(event => ({row:event.row, unrated:!event.links.length, links:event.links.filter(link =>
+      (!this.timelineArea || String(link.area['id']) === this.timelineArea)
+      && (!this.timelineBehavior || String(link.behavior['id']) === this.timelineBehavior))}))
+      .filter(event => event.links.length || (this.includeUnrated && event.unrated));
+  }
+  jump(row: AnyRecord, area?: AnyRecord, behavior?: AnyRecord): void {
+    this.selectCall(null);
+    if (area && behavior) {
+      this.activeTab = 'assessment';
+      this.selectKpa(String(area['id']));
+      this.selectedBehaviorId = String(behavior['id']);
+      this.checkEvidence();
+    }
+    this.showTurn(row['turn'], row['speaker'], row['stage_id']);
+  }
+
+  toggleKpa(id: string): void {
+    if (this.expanded.has(id)) {
+      this.expanded.delete(id);
+      if (this.selectedKpaId === id) this.selectKpa(null);
+    } else this.expanded.add(id);
+  }
+
+  inspect(kpa: AnyRecord, behavior: AnyRecord): void {
+    if (this.selectedKpa !== kpa) this.selectKpa(String(kpa['id']));
+    this.selectedCallId = null;
+    this.selectChartItem(behavior);
+  }
+
+  needsPractice(b: AnyRecord): boolean {
+    return this.hasBehaviorScore(b) && (b['status'] === 'not_demonstrated'
+      || (typeof b['maximum'] === 'number' && b['maximum'] > 0 && b['score'] < b['maximum']));
+  }
+
+  outcome(b: AnyRecord): string {
+    if (!this.hasBehaviorScore(b)) return this.behaviorStatus(b);
+    if (b['status'] === 'not_demonstrated') return 'Missed opportunity';
+    if (this.needsPractice(b)) return b['status'] === 'demonstrated' ? 'Demonstrated · Room to improve' : 'Room to improve';
+    return this.behaviorStatus(b);
+  }
+
+  callLabel(row: AnyRecord): string {
+    const call = this.calls.find(c => c.id === row['stage_id']);
+    return [call?.label, row['speaker'] === 'trainee' ? 'You' : call?.role || row['role_key'] || 'Character'].filter(Boolean).join(' · ');
+  }
+
   selectCall(id: string | null): void {
     this.selectedCallId = id;
     this.selectedExcerpt = null;
@@ -126,6 +232,7 @@ export class ReviewPageComponent implements OnInit {
   }
 
   selectKpa(id: string | null): void {
+    if (id !== null) this.expanded.add(id);
     this.selectedKpaId = id;
     this.selectedBehaviorId = null;
     this.selectedExcerpt = null;
@@ -143,7 +250,16 @@ export class ReviewPageComponent implements OnInit {
     this.highlightedRowId = '';
     this.evidenceError = '';
     const first = this.selectedEvidence[0];
-    if (first) this.showTurn(first['turn'], first['speaker'], first['stage_id']);
+    if (first) {
+      this.highlightedRowId = this.turnElementId(first['turn'], first['speaker'], first['stage_id']);
+      const row = document.getElementById(this.highlightedRowId);
+      const panel = row?.closest?.('.reviewTranscript');
+      if (panel && row) panel.scrollTop += row.getBoundingClientRect().top - panel.getBoundingClientRect().top - 18;
+    }
+    this.checkEvidence();
+  }
+
+  private checkEvidence(): void {
     const behavior = this.selectedBehavior;
     if (behavior && this.hasBehaviorScore(behavior) && (behavior['evidence'] || []).some((citation: AnyRecord) =>
       !this.selectedEvidence.some(row => this.matchesCitation(citation, row)))) {
@@ -164,6 +280,9 @@ export class ReviewPageComponent implements OnInit {
     this.selectKpa(kpaId);
     this.activeTab = 'assessment';
     this.selectChartItem(behavior);
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => document.querySelector('.criterion[aria-expanded="true"]')?.scrollIntoView({block:'center'}));
+    }
   }
 
   private matchesBehaviorEvidence(behavior: AnyRecord, row: AnyRecord): boolean {
@@ -275,7 +394,10 @@ export class ReviewPageComponent implements OnInit {
     }
     this.selectedCallId = null;
     this.highlightedRowId = this.turnElementId(turn, speaker, stageId);
-    document.getElementById(this.highlightedRowId)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const target = this.highlightedRowId;
+    const reveal = () => document.getElementById(target)?.scrollIntoView({ behavior: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(reveal);
+    else reveal();
   }
 
   goHome(): void {

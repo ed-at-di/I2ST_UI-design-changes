@@ -4,13 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "ng serve",
+    "start": "npm run dev:mock",
     "build": "ng build",
     "test": "node ./node_modules/vitest/vitest.mjs run",
     "test:show": "node ./node_modules/vitest/vitest.mjs run --reporter=verbose",
     "test:v5-contract": "node scripts/test-v5-case-contract.mjs",
     "test:domain-projection": "node scripts/test-scenario-domain-view.mjs",
-    "dev": "ng serve --configuration design",
+    "dev": "npm run dev:mock",
+    "dev:mock": "ng serve --configuration design",
     "build:demo": "node scripts/build-pages.mjs",
     "build:design": "ng build --configuration production,design --output-path dist/design"
   },

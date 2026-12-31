@@ -25,7 +25,9 @@ export class AppComponent implements OnInit {
   private progress: { mode: 'new' | 'existing'; visitedSteps: number[] } | null = null;
   showBanner = false;
   theme: 'light' | 'dark' = (window.localStorage.getItem('i2st-theme') as 'light' | 'dark') || 'light';
-  showDodBanner = !this.hasAcknowledgedDodBanner();
+  // The public, fictional Pages demo never connects to a government system.
+  showDodBanner = !(typeof document !== 'undefined' && document.documentElement?.dataset?.['designPreview'] === 'true'
+    && document.baseURI?.includes('/I2ST_UI-design-changes/')) && !this.hasAcknowledgedDodBanner();
 
   constructor(
     private readonly router: Router,

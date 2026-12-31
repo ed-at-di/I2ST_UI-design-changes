@@ -38,7 +38,6 @@
 
 .appBannerBrand {
   padding-left: 0.625rem;
-  border-left: 0.0625rem solid var(--color-border);
   font-size: 0.875rem;
   font-weight: 800;
 }
@@ -74,7 +73,7 @@
 .wizardNavigation { flex: 1; min-width: 0; }
 .wizardStepper { min-width: 0; margin: 0; padding: 0; display: flex; align-items: center; gap: 0.5rem; list-style: none; }
 .wizardStepper li { flex: 1; min-width: 0; display: flex; align-items: center; color: var(--color-text-faint); font-size: 0.875rem; font-weight: 800; }
-.wizardStepper li::after { content: ''; flex: 1; height: 0.0625rem; margin-left: 0.625rem; background: var(--color-border); }
+.wizardStepper li::after { content: ""; flex: 1; }
 .wizardStepper li:last-child::after { display: none; }
 .wizardStepper button { min-width: 0; padding: 0; display: flex; align-items: center; gap: 0.5625rem; background: transparent; color: inherit; font: inherit; text-align: left; }
 .wizardStepper button:disabled { opacity: 1; cursor: default; }
@@ -158,7 +157,7 @@
   display: flex;
   justify-content: flex-end;
   padding: 0.75rem 1.5rem 1.25rem;
-  border-top: 0.0625rem solid var(--color-border);
+
 }
 
 .dod-banner-accept-btn {
